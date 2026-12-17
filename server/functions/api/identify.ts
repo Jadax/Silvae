@@ -111,12 +111,41 @@ async function tryPlantId(
   return Response.json({ cached: false, source: "plant-id", ...normalizePlantId(payload) });
 }
 
+/**
+ * Split an image data URL into raw bytes plus a matching MIME type and file
+ * extension. The web app encodes WebP, Android encodes JPEG, and older
+ * clients may send bare base64 with no prefix, so the upload has to carry
+ * the real type or PlantNet rejects it.
+ */
+export function imageFromDataUrl(input: string): { bytes: Buffer; mime: string; ext: string } {
+  const match = /^data:([^;,]+)?(?:;base64)?,/i.exec(input);
+  const comma = input.indexOf(",");
+  const raw = match && comma >= 0 ? input.slice(comma + 1) : input;
+  const bytes = Buffer.from(raw, "base64");
+  const declared = match?.[1]?.toLowerCase();
+  if (declared === "image/png") return { bytes, mime: "image/png", ext: "png" };
+  if (declared === "image/webp") return { bytes, mime: "image/webp", ext: "webp" };
+  if (declared === "image/jpeg" || declared === "image/jpg") return { bytes, mime: "image/jpeg", ext: "jpg" };
+  // No usable prefix: sniff the magic bytes.
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return { bytes, mime: "image/png", ext: "png" };
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.toString("ascii", 0, 4) === "RIFF" &&
+    bytes.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return { bytes, mime: "image/webp", ext: "webp" };
+  }
+  return { bytes, mime: "image/jpeg", ext: "jpg" };
+}
+
 async function tryPlantNet(base64: string, latitude?: number, longitude?: number): Promise<Response> {
   const key = process.env.PLANTNET_API_KEY!;
   const project = process.env.PLANTNET_PROJECT ?? "all";
-  const base64Data = base64.includes(",") ? base64.slice(base64.indexOf(",") + 1) : base64;
+  const { bytes, mime, ext } = imageFromDataUrl(base64);
   const form = new FormData();
-  form.append("images", new Blob([Buffer.from(base64Data, "base64")]), "plant.webp");
+  form.append("images", new Blob([new Uint8Array(bytes)], { type: mime }), `plant.${ext}`);
   if (typeof latitude === "number") form.append("latitude", String(latitude));
   if (typeof longitude === "number") form.append("longitude", String(longitude));
 
@@ -168,7 +197,13 @@ export default async function handler(req: Request): Promise<Response> {
     try {
       const cached = await db.collection(CACHE_COLLECTION).doc(cacheDocId(imageFingerprint)).get();
       if (cached.exists) {
-        return Response.json({ ...cached.data(), cached: true });
+        const data = cached.data();
+        const expiresAt = typeof data?.expiresAt === "string" ? Date.parse(data.expiresAt) : NaN;
+        if (!Number.isFinite(expiresAt) || expiresAt > Date.now()) {
+          return Response.json({ ...data, cached: true });
+        }
+        // Past its 90-day TTL: clear it and identify again.
+        await cached.ref.delete().catch(() => undefined);
       }
     } catch {
       // cache read failed — fall through to upstream

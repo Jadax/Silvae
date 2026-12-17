@@ -38,6 +38,7 @@ automatically).
 ## Before you submit
 
 - [ ] Bump `versionCode` / `versionName` in `app/build.gradle.kts` for every submission.
+- [ ] Paste `store-assets/text/whats_new.txt` into Play Console's "What's new" field.
 - [ ] Verify `google-services.json` (Firebase Android app config) matches the final `org.silvae` app.
 - [ ] Set the protected GitHub environment variable `SILVAE_API_BASE` to the live Vercel URL ending in `/api`; the release workflow fails closed if it is missing.
 - [ ] Read `PLAY_STORE.md` in this folder for the listing content, data-safety form answers, and privacy policy draft.

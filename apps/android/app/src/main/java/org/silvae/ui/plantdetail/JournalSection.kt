@@ -1,7 +1,5 @@
 package org.silvae.ui.plantdetail
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,15 +64,16 @@ fun JournalSection(plantId: String, plantName: String, viewModel: JournalViewMod
     var noteDraft by remember { mutableStateOf("") }
     var openEntry by remember { mutableStateOf<PlantPhotoEntity?>(null) }
 
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.addPhoto(uri)
-    }
+    val photoPicker = org.silvae.ui.rememberPhotoPicker { uri -> viewModel.addPhoto(uri) }
 
     Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("Growth journal", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-            Button(onClick = { pickPhoto.launch("image/*") }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)) {
-                Text("＋ Add photo")
+        Text("Growth journal", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            Button(onClick = photoPicker.takePhoto, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)) {
+                Text("📷 Take photo")
+            }
+            OutlinedButton(onClick = photoPicker.chooseFromAlbum) {
+                Text("🖼 From album")
             }
         }
         Text("Snap a photo or jot a note every so often. It's nice to look back.", color = MaterialTheme.colorScheme.onSurfaceVariant)

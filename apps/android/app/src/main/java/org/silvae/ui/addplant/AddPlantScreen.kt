@@ -1,7 +1,5 @@
 package org.silvae.ui.addplant
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -109,9 +107,7 @@ private fun StepName(name: String, onChange: (String) -> Unit) {
 @Composable
 private fun StepSpecies(state: AddPlantState, viewModel: AddPlantViewModel) {
     val context = LocalContext.current
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.identifyFromPhoto(context.contentResolver, uri)
-    }
+    val photoPicker = org.silvae.ui.rememberPhotoPicker { uri -> viewModel.identifyFromPhoto(context.contentResolver, uri) }
 
     Text("What kind of plant is ${state.name.ifBlank { "this" }}?", fontWeight = FontWeight.Bold)
 
@@ -121,8 +117,13 @@ private fun StepSpecies(state: AddPlantState, viewModel: AddPlantViewModel) {
     ) {
         Column(Modifier.padding(14.dp)) {
             Text("Not sure? Identify it from a photo", fontWeight = FontWeight.Bold)
-            OutlinedButton(onClick = { pickPhoto.launch("image/*") }, enabled = !state.photoId.busy, modifier = Modifier.padding(top = 8.dp)) {
-                Text(if (state.photoId.busy) "Looking…" else "📷 Choose a photo")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                OutlinedButton(onClick = photoPicker.takePhoto, enabled = !state.photoId.busy) {
+                    Text(if (state.photoId.busy) "Looking…" else "📷 Take photo")
+                }
+                OutlinedButton(onClick = photoPicker.chooseFromAlbum, enabled = !state.photoId.busy) {
+                    Text("🖼 From album")
+                }
             }
             state.photoId.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
             state.photoId.matched?.let { species ->
@@ -248,14 +249,22 @@ private fun StepHome(state: AddPlantState, viewModel: AddPlantViewModel, imperia
         }
     }
 
-    Text("Soil", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-        SOIL_TYPES.forEach { type ->
-            val selected = state.soilType == type
-            if (selected) {
-                Button(onClick = { viewModel.setSoilType(type) }) { Text(type.replaceFirstChar { it.uppercase() }) }
-            } else {
-                OutlinedButton(onClick = { viewModel.setSoilType(type) }) { Text(type.replaceFirstChar { it.uppercase() }) }
+    if (state.potType == "glass") {
+        Text(
+            "Growing in water: no soil needed. We'll remind you to refresh the water weekly.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 18.dp),
+        )
+    } else {
+        Text("Soil", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+            SOIL_TYPES.forEach { type ->
+                val selected = state.soilType == type
+                if (selected) {
+                    Button(onClick = { viewModel.setSoilType(type) }) { Text(type.replaceFirstChar { it.uppercase() }) }
+                } else {
+                    OutlinedButton(onClick = { viewModel.setSoilType(type) }) { Text(type.replaceFirstChar { it.uppercase() }) }
+                }
             }
         }
     }

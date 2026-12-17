@@ -77,7 +77,15 @@ export async function ensureUserDoc(): Promise<void> {
 export async function pruneExpiredCaches(opts?: { batch?: number }): Promise<number> {
   if (!firestoreDb || !isFirebaseConfigured) return 0;
   const batch = opts?.batch ?? 50;
-  const snap = await getDocs(query(collection(firestoreDb, "caches"), queryLimit(batch)));
+  // Ask Firestore for the expired ones instead of scanning the first N docs
+  // by id, which could leave expired entries at the end forever.
+  const snap = await getDocs(
+    query(
+      collection(firestoreDb, "caches"),
+      where("expiresAt", "<=", new Date().toISOString()),
+      queryLimit(batch),
+    ),
+  );
   const expired = snap.docs.filter((d) => {
     const at = d.data().expiresAt;
     if (typeof at === "string") return Date.parse(at) < Date.now();

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizePlantId, normalizePlantNet } from "./identify.js";
+import { imageFromDataUrl, normalizePlantId, normalizePlantNet } from "./identify.js";
 
 test("normalizePlantId maps Plant.id suggestions into IdentifyResponse", () => {
   const out = normalizePlantId({
@@ -45,4 +45,23 @@ test("normalizePlantNet maps results into species suggestions", () => {
 test("normalizePlantNet drops entries without a scientific name", () => {
   const out = normalizePlantNet({ results: [{ score: 0.9, species: {} }] });
   assert.deepEqual(out.species, []);
+});
+
+test("imageFromDataUrl keeps the real MIME type (Android sends JPEG, web sends WebP)", () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString("base64");
+  const fromAndroid = imageFromDataUrl(`data:image/jpeg;base64,${jpeg}`);
+  assert.equal(fromAndroid.mime, "image/jpeg");
+  assert.equal(fromAndroid.ext, "jpg");
+  assert.deepEqual(fromAndroid.bytes, Buffer.from(jpeg, "base64"));
+
+  const webp = Buffer.from("RIFF\0\0\0\0WEBPxxxx").toString("base64");
+  assert.equal(imageFromDataUrl(`data:image/webp;base64,${webp}`).mime, "image/webp");
+  assert.equal(imageFromDataUrl(`data:image/png;base64,${jpeg}`).ext, "png");
+});
+
+test("imageFromDataUrl sniffs bare base64 without a data-url prefix", () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString("base64");
+  assert.equal(imageFromDataUrl(png).mime, "image/png");
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString("base64");
+  assert.equal(imageFromDataUrl(jpeg).mime, "image/jpeg");
 });

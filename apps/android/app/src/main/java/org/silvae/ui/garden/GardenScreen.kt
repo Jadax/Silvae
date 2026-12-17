@@ -51,15 +51,15 @@ fun GardenScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         ) {
             Column(Modifier.padding(24.dp)) {
-                Text("YOUR LITTLE PATCH OF GREEN", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text("YOUR GARDEN", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    if (plants.isEmpty()) "Let's grow something lovely." else "Good to see you!",
+                    if (plants.isEmpty()) "Let's get growing" else "Good to see you!",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Simple, cheerful plant care — one tiny step at a time.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Plant care is mostly remembering to water. We'll do the remembering.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(18.dp))
                 Button(onClick = onAddPlant, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)) {
                     Text(if (plants.isEmpty()) "Add your first plant  →" else "Add a plant  →", fontWeight = FontWeight.Bold)
@@ -111,7 +111,9 @@ private fun PlantRow(plant: PlantEntity, onOpen: (String) -> Unit, onWaterNow: (
                 Text(plant.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text(status.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
-            OutlinedButton(onClick = onWaterNow) { Text("💧 Water") }
+            OutlinedButton(onClick = onWaterNow) {
+                Text(if (plant.potType == "glass") "💧 Refresh" else "💧 Water")
+            }
         }
     }
 }

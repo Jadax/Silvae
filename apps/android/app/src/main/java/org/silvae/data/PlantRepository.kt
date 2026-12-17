@@ -55,6 +55,11 @@ class PlantRepository @Inject constructor(
         sync.eventChanged(event.id)
     }
 
+    suspend fun deleteCareEvent(eventId: String) {
+        careEventDao.deleteById(eventId)
+        sync.eventDeleted(eventId)
+    }
+
     suspend fun lastCare(plantId: String, type: String): CareEventEntity? = careEventDao.latest(plantId, type)
 
     suspend fun getPlantOnce(id: String): PlantEntity? = observePlant(id).first()

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.1 - 2026-12-17
+
+Finishes the Android side of 0.5.0 and fixes photo identification on both platforms.
+
+- Android can now take a photo with the camera as well as pick one from the
+  album, in Add Plant, Plant Doctor and the growth journal. The camera writes
+  to app-private storage through a FileProvider, so the rest of the app treats
+  it exactly like a gallery photo.
+- Android care history entries can be deleted from the plant screen, with a
+  confirmation. Deleting a watering re-plans the next one from what is left.
+- Android plant details can be edited after adding a plant: name, spot,
+  indoor/outdoor, pot type and size, soil and notes. Changing the pot
+  re-plans watering straight away.
+- Android glass pots hide the soil choice and ask for a weekly water refresh,
+  matching the web app. The water button says "Refresh" for them.
+- Android photo ID uses the same catalog matching as the web app: cultivar
+  names are stripped, superseded names (Sansevieria, Scindapsus aureus) and
+  the Calathea/Goeppertia rename resolve to the right care guide, and the best
+  suggestion that is actually in the catalog is picked.
+- Android sign-in and sign-up get a Show/Hide password button.
+- Android copy on the garden and sign-in screens was rewritten to match the
+  web app (plain words, no filler).
+- Photo identification now rejects expired cache entries instead of serving
+  them forever. Uploads to PlantNet carry the real image type, so Android's
+  JPEG photos are accepted.
+- Web cache cleanup now queries only expired entries, instead of checking the
+  first 50 cache documents and missing the rest.
+- CI runs the Android unit tests and builds the debug APK with the production
+  API base so the artifact can use weather and photo ID.
+
 ## 0.5.0 — 2026-11-14
 
 Built for day-to-day use across a phone and a PC.

@@ -26,6 +26,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Lets the camera app write a fresh photo into our private cache dir
+             for Add Plant, Plant Doctor and the growth journal. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- WorkManager is initialized on-demand via SilvaeApp's Configuration.Provider
              (custom HiltWorkerFactory for @HiltWorker workers), so the default
              androidx.startup auto-init must be disabled here. -->

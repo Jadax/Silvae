@@ -22,6 +22,7 @@ import org.silvae.data.remote.IdentifyApi
 import org.silvae.domain.care.EnvRepository
 import org.silvae.domain.care.Species
 import org.silvae.domain.care.SpeciesCatalog
+import org.silvae.domain.care.SpeciesMatcher
 import org.silvae.domain.care.nextWaterAt
 import org.silvae.domain.doctor.encodeForIdentify
 import java.time.Instant
@@ -107,8 +108,10 @@ class AddPlantViewModel @Inject constructor(
                 val payload = withContext(Dispatchers.Default) { encodeForIdentify(resolver, uri) }
                     ?: throw IllegalStateException("We couldn't read that photo.")
                 val result = identifyApi.identify(payload.fingerprint, payload.base64DataUri)
-                val topName = result.species?.firstOrNull()?.scientificName
-                val match = topName?.let { name -> catalog.all().find { it.scientificName.equals(name, ignoreCase = true) } }
+                val names = (result.species ?: emptyList()).mapNotNull { it.scientificName }
+                val topName = names.firstOrNull()
+                // Like the web app: pick the best suggestion that actually has a care guide.
+                val match = SpeciesMatcher.matchAll(names, catalog.all()).firstOrNull()
                 _state.update {
                     it.copy(
                         photoId = PhotoIdState(
@@ -174,7 +177,7 @@ class AddPlantViewModel @Inject constructor(
                     speciesSlug = species.slug,
                     locationType = s.locationType,
                     potType = s.potType,
-                    soilType = s.soilType,
+                    soilType = if (s.potType == "glass") "well-draining" else s.soilType,
                     potSizeCm = potSizeCm,
                     plantedAt = now.toString(),
                     nextWaterAt = schedule.nextAt.toString(),

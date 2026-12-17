@@ -30,7 +30,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -54,6 +57,7 @@ import org.silvae.R
 fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
     val form by viewModel.form.collectAsState()
     val context = LocalContext.current
+    var showPassword by remember { mutableStateOf(false) }
 
     val googleSignInClient = remember {
         val opts = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -108,7 +112,7 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
                 Column(Modifier.padding(20.dp)) {
                     val isSignUp = form.mode == AuthMode.SIGN_UP
                     Text(
-                        if (isSignUp) "Let's grow something lovely" else "Good to see you again",
+                        if (isSignUp) "Let's grow something" else "Good to see you",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -116,7 +120,7 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
                         if (isSignUp)
                             "An account keeps your plants, photos, and care history safe and synced across devices."
                         else
-                            "Sign in to pick up right where you left off.",
+                            "Sign in to pick up where you left off.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp, bottom = 16.dp),
                     )
@@ -143,8 +147,13 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
                         onValueChange = viewModel::setPassword,
                         label = { Text("Password") },
                         singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            TextButton(onClick = { showPassword = !showPassword }) {
+                                Text(if (showPassword) "Hide" else "Show")
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                     )
 

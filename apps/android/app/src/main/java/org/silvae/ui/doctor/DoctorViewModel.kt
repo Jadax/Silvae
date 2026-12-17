@@ -16,6 +16,7 @@ import org.silvae.data.remote.IdentifyApiException
 import org.silvae.data.remote.IdentifyResponse
 import org.silvae.domain.care.Species
 import org.silvae.domain.care.SpeciesCatalog
+import org.silvae.domain.care.SpeciesMatcher
 import org.silvae.domain.doctor.Diagnosis
 import org.silvae.domain.doctor.PestInfo
 import org.silvae.domain.doctor.Symptoms
@@ -53,9 +54,10 @@ class DoctorViewModel @Inject constructor(
                 val payload = withContext(Dispatchers.Default) { encodeForIdentify(resolver, uri) }
                     ?: throw IllegalStateException("We couldn't read that photo.")
                 val result = identifyApi.identify(payload.fingerprint, payload.base64DataUri)
-                val matches = (result.species ?: emptyList()).mapNotNull { s ->
-                    s.scientificName?.let { catalog.all().find { sp -> sp.scientificName.equals(it, ignoreCase = true) } }
-                }
+                val matches = SpeciesMatcher.matchAll(
+                    (result.species ?: emptyList()).mapNotNull { it.scientificName },
+                    catalog.all(),
+                )
                 val pest = pestFromDiseaseName(result.disease?.name)
                 _ui.update { it.copy(photoId = PhotoIdState(busy = false, result = result, matchedSpecies = matches, pest = pest)) }
             } catch (e: IdentifyApiException) {

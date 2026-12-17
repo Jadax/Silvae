@@ -126,7 +126,7 @@ fun OnboardingScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                         Button(
                             onClick = { viewModel.setOnboarded(true) },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                        ) { Text("Let's grow 🌱") }
+                        ) { Text("All set") }
                     }
                 }
             }

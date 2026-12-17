@@ -1,7 +1,5 @@
 package org.silvae.ui.doctor
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -65,9 +63,7 @@ fun DoctorScreen(padding: PaddingValues, viewModel: DoctorViewModel = hiltViewMo
     val ui by viewModel.ui.collectAsState()
     val context = LocalContext.current
 
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.identifyPhoto(context.contentResolver, uri)
-    }
+    val photoPicker = org.silvae.ui.rememberPhotoPicker { uri -> viewModel.identifyPhoto(context.contentResolver, uri) }
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
@@ -82,12 +78,16 @@ fun DoctorScreen(padding: PaddingValues, viewModel: DoctorViewModel = hiltViewMo
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("What plant is this?", fontWeight = FontWeight.Bold)
-                    Button(
-                        onClick = { pickPhoto.launch("image/*") },
-                        enabled = !ui.photoId.busy,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                        modifier = Modifier.padding(top = 10.dp),
-                    ) { Text(if (ui.photoId.busy) "Looking…" else "Choose a photo") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+                        Button(
+                            onClick = photoPicker.takePhoto,
+                            enabled = !ui.photoId.busy,
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                        ) { Text(if (ui.photoId.busy) "Looking…" else "📷 Take photo") }
+                        OutlinedButton(onClick = photoPicker.chooseFromAlbum, enabled = !ui.photoId.busy) {
+                            Text("🖼 From album")
+                        }
+                    }
 
                     ui.photoId.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
 

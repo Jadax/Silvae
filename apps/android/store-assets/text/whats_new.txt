@@ -1,0 +1,7 @@
+Silvae 0.5.1
+- Care history, journal photos, notes and pets now sync between your phone and the web app.
+- Seasons follow your hemisphere; pot size and type shape your watering and feeding plan.
+- Glass-of-water plants get a weekly water refresh reminder.
+- Take a photo with the camera or pick one from your album in Add Plant, Plant Doctor and the journal.
+- Delete care history entries, edit plant details, and show or hide your password.
+- Plant Doctor matches more of the 400-species library.

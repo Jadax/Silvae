@@ -74,6 +74,35 @@ class PlantDetailViewModel @Inject constructor(
         }
     }
 
+    /** Remove a care event; deleting a watering re-plans the next one from what's left. */
+    fun deleteCareEvent(eventId: String) {
+        viewModelScope.launch {
+            val event = ui.value.events.find { it.id == eventId } ?: return@launch
+            repo.deleteCareEvent(eventId)
+            if (event.type == "water") ui.value.plant?.let { replanWater(it) }
+        }
+    }
+
+    /** Save edited plant details (name, spot, pot, notes) and re-plan watering for the new pot. */
+    fun savePlant(updated: PlantEntity) {
+        viewModelScope.launch {
+            replanWater(updated)
+        }
+    }
+
+    private suspend fun replanWater(plant: PlantEntity) {
+        val species = catalog.bySlug(plant.speciesSlug)
+        val lastAt = repo.lastCare(plant.id, "water")?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: plant.plantedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: Instant.now()
+        val next = if (species != null) {
+            nextWaterAt(species, plant.potType, plant.potSizeCm, plant.soilType, plant.locationType, envRepository.envFor(plant.locationType), lastAt).nextAt
+        } else {
+            lastAt.plus(7, java.time.temporal.ChronoUnit.DAYS)
+        }
+        repo.savePlant(plant.copy(nextWaterAt = next.toString()))
+    }
+
     fun deletePlant() {
         viewModelScope.launch {
             repo.deletePlant(plantId)

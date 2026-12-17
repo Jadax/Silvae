@@ -7,6 +7,7 @@ Ready to upload as-is in Play Console → Store presence → Main store listing.
 | App name | `text/app_name.txt` | Ready |
 | Short description | `text/short_description.txt` | Ready (76/80 chars) |
 | Full description | `text/full_description.txt` | Ready |
+| Release notes ("What's new") | `text/whats_new.txt` | Ready for 0.5.1 (497/500 chars) |
 | App icon (512×512) | `icon/app_icon_512.png` | Ready — composited from the app's real adaptive-icon vectors (`app/src/main/res/drawable/ic_launcher_{background,foreground}.xml`), opaque RGB, no alpha |
 | Feature graphic (1024×500) | `feature-graphic/feature_graphic_1024x500.png` | Ready |
 | Phone screenshots (2–8) | `screenshots/01_garden.png` … `06_account.png` | Ready — 6 real screens (1080×2340) captured on an emulator |
