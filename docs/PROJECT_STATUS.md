@@ -1,50 +1,83 @@
 # Silvae project status
 
-Updated: 20 August 2026
+Updated: 17 December 2026 (release 0.5.1)
 
 ## Current position
 
-Silvae has a working web MVP and a functional Android client foundation. The shared TypeScript care engine, schemas, weather calculations, doctor rules, API contract, Firestore rules, 400-species catalog, CI, local-first web sync, Room-backed Android storage, authentication, care journal, and production build paths are in place.
+Silvae is live on the web at **https://silvae.vercel.app** (auto-deploys from `main`)
+and is published on Google Play as `org.silvae` under Astraiva. The codebase is
+at release 0.5.1: the web PWA, the native Android app, the shared care engine
+and the Vercel API functions all build and pass their tests.
+
+The Play Store listing was last updated on 12 August 2026 (0.4.x). Release
+0.5.1 (versionCode 7) has been built and signed locally at
+`apps/android/app/build/outputs/bundle/release/app-release.aab` and needs to be
+uploaded in Play Console with the notes in
+`apps/android/store-assets/text/whats_new.txt`.
 
 ## What works now
 
-- Web PWA shell, offline service worker, local Dexie storage, and optional Firebase authentication.
-- First-run onboarding (`/onboard`): location, pets, and add-your-first-plant, with a Home redirect until completed.
-- Add, list, view, and delete plants; calculate watering dates and amounts; log care events.
-- Plant photos: journal photos and notes, before/after comparison, a timeline thumbnail gallery with a keyboard-friendly lightbox, and "use as avatar" from any photo.
-- Browse and search 400 species, each with a public care guide (`/species/:slug`) reachable from Discover and identification results.
-- Rule-based symptom diagnosis and server-backed photo identification flow (photos or screenshots: automatic chrome/border stripping plus a draw-to-crop tool before the Plant.id proxy call).
-- Local-to-Firestore sync with a pending-write queue: offline creates/updates/deletes are queued and flushed on reconnect, and conflicting edits resolve by newest write.
-- Server functions for identification, weather, and share invitations.
-- Shared care-engine and identification unit tests.
-- A shared warm visual system and easy four-destination navigation for web and Android.
+- Mandatory accounts (email/password and Google) on web and Android; no guest
+  mode. In-app account and data deletion on both platforms.
+- Web PWA and native Android app (Kotlin, Jetpack Compose, Room, Hilt).
+- Full two-way Firestore sync on both platforms for plants, care history,
+  journal entries/photos/comments and synced preferences (pets, fertiliser).
+  Offline edits queue and send when back online. Signing out wipes the device.
+- Shared care engine: pot size, pot type, soil and hemisphere-aware seasons
+  shape watering and feeding; glass pots get a weekly water refresh; "still
+  moist" pushes the next watering back; feeding plans use your own fertiliser
+  and label dose.
+- 400-species catalog and care guides, pet-safety flags, and "best for your
+  area" estimates from the saved location.
+- Plant Doctor: photo identification through the `/api/identify` proxy (Plant.id
+  first, PlantNet fallback) plus an on-device symptom checklist, pest cheat
+  sheet and diagnosis. Camera and album photo input on web and Android.
+- Growth journal: photos, notes, comments, before/after comparison, health
+  checks on a journal photo, and save a Doctor photo into a plant's journal.
+- Weather-aware care via `/api/weather` (Open-Meteo, Firestore-cached, Cape Town
+  region next to `africa-south1`).
+- Daily watering reminders on Android (WorkManager + notifications).
+- Firestore security rules and indexes deployed; 400 species seeded.
 
-## Highest-priority work remaining
+## Issues to address next
 
-### P0: make production reproducible
+### P0: finish production setup
 
-- Connect the Firebase/Vercel projects and set the protected production API base.
-- Add Firestore emulator rule tests; the current rules exist but have no automated test suite.
-- Complete backend routes from the blueprint: R2 upload, notifications, cron/weekly work, and production smoke tests.
+- **Set `PLANTNET_API_KEY` (or `PLANT_ID_API_KEY`) in Vercel project env.** With
+  neither key set, `/api/identify` returns 503 `no_key` and the app shows
+  "Photo ID isn't set up on this server yet". There are no identification
+  results in the Firestore cache yet, so photo ID has never succeeded in
+  production.
+- **Upload the 0.5.1 AAB to Play Console** (Production or Internal testing),
+  add the "What's new" text from `store-assets/text/whats_new.txt`, and submit.
+  Until then Android users stay on 0.4.x, which does not sync care history or
+  photos (users' local care history will backfill automatically the first time
+  0.5.x runs).
+- **GitHub Actions Play release is not configured.** No `play-production`
+  environment, repo secrets or `SILVAE_API_BASE` variable exist in the repo
+  settings, so the tag-based `android-release.yml` workflow would fail early.
+  Either add those settings (`docs/RELEASE_SETUP.md`) or keep building and
+  uploading releases manually.
 
-### P1: finish the web MVP
+### P1: quality and coverage
 
-- Route-level code splitting with lazy-loaded pages and split vendor chunks (entry ~8 kB; the former 1.2 MB bundle is now per-page chunks + cached vendor chunks).
-- Add Playwright journeys for onboarding, plant creation, care logging, diagnosis, and offline recovery.
-- Run a WCAG AA and Lighthouse pass, then test installation on iOS and Android browsers.
-- Verify Firestore sync across two signed-in devices, including offline create/update/delete recovery.
+- Add Compose UI tests and smoke-test the release build on a physical device
+  (sign-up, add plant, care logging, photo capture, journal, deletion).
+- Add Firestore emulator tests for `packages/db/firestore.rules`.
+- Add Playwright journeys for the web app (onboarding, add plant, care events,
+  doctor, offline queue).
+- Verify cross-device sync between a signed-in web session and Android.
+- Update Store screenshots after the 0.5.x UI changes.
 
-### P2: finish Android production hardening
+### Later
 
-- Complete cloud sync conflict handling and production smoke tests.
-- Add on-device model delivery and Compose UI/device tests.
-- Add Compose UI tests and smoke-test the APK on physical devices.
-
-### Later phases
-
-- Placement advisor, sharing, progress stats, semantic chat, and community features remain P3/P4 work.
-- Model conversion/evaluation and the model manifest are not yet implemented under `ml/`.
-- Production deployment, monitoring, privacy export/delete, translations, and store distribution remain outstanding.
+- On-device TFLite species/disease models (still a placeholder in
+  `apps/android/.../ml/MlPlaceholder.kt`; no trained models in the repo).
+- Photo storage in Cloudflare R2 (journal images currently sync through
+  Firestore `photo_blobs`, compressed client-side).
+- Sharing/invites are server-side only (the `/api/share-invite` endpoint
+  exists and is auth-gated; no app UI yet) and there is no FCM push delivery.
+- Translations, privacy data export, monitoring.
 
 ## UI/UX direction
 
@@ -64,5 +97,6 @@ Interaction rules:
 - Keep four primary destinations: My garden, Discover, Plant doctor, and You.
 - Use a bottom navigation bar on phones and a top navigation bar on wider screens.
 - Make the next useful action visually obvious; advanced detail stays secondary.
-- Use plain verbs, friendly empty states, 44–48 px minimum touch targets, and never rely on colour alone.
+- Use plain verbs, friendly empty states, 44-48 px minimum touch targets, and never rely on colour alone.
 - Keep web and Android visually related through tokens and navigation, while following each platform's interaction conventions.
+- All copy is plain, human-written English: no filler, no em dashes, no AI phrasing.
