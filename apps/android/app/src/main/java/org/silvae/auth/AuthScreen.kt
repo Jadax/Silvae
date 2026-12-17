@@ -1,6 +1,5 @@
 package org.silvae.auth
 
-import android.app.Activity.RESULT_OK
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -46,8 +45,21 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import org.silvae.R
+
+/** Turns a Google Sign-In status code into something a person can act on. */
+private fun friendlyGoogleSignInError(statusCode: Int): String = when (statusCode) {
+    CommonStatusCodes.DEVELOPER_ERROR ->
+        "Google sign-in isn't set up for this build of the app. Install Silvae from the Play Store or update it, then try again."
+    CommonStatusCodes.NETWORK_ERROR -> "Network error. Check your connection and try again."
+    CommonStatusCodes.SIGN_IN_REQUIRED -> "Choose a Google account to continue."
+    GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> "Google sign-in was cancelled."
+    GoogleSignInStatusCodes.SIGN_IN_FAILED -> "Google sign-in failed. Please try again."
+    else -> "Google sign-in failed (code $statusCode). Please try again."
+}
 
 /**
  * The mandatory registration/sign-in gate — mirrors apps/web/src/pages/Welcome.tsx.
@@ -70,7 +82,9 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
     val googleLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
-        if (result.resultCode != RESULT_OK) return@rememberLauncherForActivityResult
+        // Always read the result: failures come back as RESULT_CANCELED with an
+        // ApiException in the intent. Returning early on non-OK used to swallow
+        // every error, so a misconfigured sign-in looked like nothing happened.
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
             val account = task.getResult(ApiException::class.java)
@@ -78,7 +92,7 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
             if (idToken != null) viewModel.onGoogleIdToken(idToken)
             else viewModel.onGoogleError("Google sign-in didn't return a token. Try again.")
         } catch (e: ApiException) {
-            viewModel.onGoogleError("Google sign-in was cancelled or failed.")
+            viewModel.onGoogleError(friendlyGoogleSignInError(e.statusCode))
         }
     }
 

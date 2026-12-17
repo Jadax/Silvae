@@ -1,6 +1,6 @@
 {
   "name": "@silvae/server",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "Vercel serverless functions: plant-id proxy, weather proxy, share/notify.",
   "type": "module",

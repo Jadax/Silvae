@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 - 2026-12-17
+
+- Fixed Google sign-in on Android for builds installed from Google Play. The
+  Play App Signing certificate fingerprints were not registered with Firebase,
+  so Play builds got a developer error (status 10) and the button appeared to
+  do nothing. Both Play signing certificates are now added, which creates the
+  Android OAuth clients the Play build needs.
+- Android now shows a clear message when Google sign-in fails (cancelled,
+  offline, or misconfigured build) instead of silently doing nothing.
+- Updated google-services.json with the new OAuth client entries.
+
 ## 0.5.1 - 2026-12-17
 
 Finishes the Android side of 0.5.0 and fixes photo identification on both platforms.

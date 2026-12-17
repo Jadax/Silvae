@@ -14,11 +14,27 @@
       },
       "oauth_client": [
         {
+          "client_id": "370944805139-77plr1s1k01fn9ugk8f5boo5bub7kbag.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.silvae",
+            "certificate_hash": "3009aa5e43d2db3ed6bbce2cff95ae01c4cee796"
+          }
+        },
+        {
           "client_id": "370944805139-8lgf4ik63ukp37gd0dkmd6ejrngqsalf.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "org.silvae",
             "certificate_hash": "2e864e82d845572a119b43a6051fbf19c1a1c9c5"
+          }
+        },
+        {
+          "client_id": "370944805139-h7ihgekc870umdkrmjv7pd8sgag9ed9a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.silvae",
+            "certificate_hash": "a9a8898d31a46bbf666fec13e2d813a9c350f460"
           }
         },
         {
