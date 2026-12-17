@@ -27,6 +27,8 @@ Finishes the Android side of 0.5.0 and fixes photo identification on both platfo
   JPEG photos are accepted.
 - Web cache cleanup now queries only expired entries, instead of checking the
   first 50 cache documents and missing the rest.
+- Web photo identification now sends JPEG instead of WebP. PlantNet rejects
+  WebP, which made every web identification fail with a 502.
 - CI runs the Android unit tests and builds the debug APK with the production
   API base so the artifact can use weather and photo ID.
 - Android now targets API 36 (Android 16), which Google Play requires for

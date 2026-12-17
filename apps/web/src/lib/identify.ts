@@ -297,7 +297,7 @@ export function loadImage(file: File | Blob): Promise<HTMLImageElement> {
   });
 }
 
-async function encodeWebP(
+async function encodeJpeg(
   img: HTMLImageElement,
   maxDim: number,
   quality: number,
@@ -311,12 +311,12 @@ async function encodeWebP(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.drawImage(img, 0, 0, w, h);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 }
 
 /**
  * Downscale a phone photo (camera shot or screenshot) to a Plant.id-friendly
- * WebP ≤150KB. Shrinks quality first, then dimension, to stay under budget.
+ * JPEG ≤150KB. Shrinks quality first, then dimension, to stay under budget.
  */
 export async function fileToPayload(
   file: File | Blob,
@@ -327,13 +327,13 @@ export async function fileToPayload(
 
   const img = await loadImage(file);
   let quality = 0.82;
-  let blob = await encodeWebP(img, maxDim, quality);
+  let blob = await encodeJpeg(img, maxDim, quality);
   while (blob && blob.size > maxBytes && quality > 0.4) {
     quality -= 0.12;
-    blob = await encodeWebP(img, maxDim, quality);
+    blob = await encodeJpeg(img, maxDim, quality);
   }
   if (blob && blob.size > maxBytes) {
-    blob = await encodeWebP(img, Math.max(256, Math.floor(maxDim / 2)), 0.7);
+    blob = await encodeJpeg(img, Math.max(256, Math.floor(maxDim / 2)), 0.7);
   }
   if (!blob) return null;
 
@@ -344,7 +344,7 @@ export async function fileToPayload(
   for (let i = 0; i < bytes.length; i += B64_CHUNK) {
     bin += String.fromCharCode(...bytes.subarray(i, i + B64_CHUNK));
   }
-  return { base64: `data:image/webp;base64,${btoa(bin)}`, bytes };
+  return { base64: `data:image/jpeg;base64,${btoa(bin)}`, bytes };
 }
 
 /** sha256 hex digest of the image bytes — the server-side cache key (D-4). */

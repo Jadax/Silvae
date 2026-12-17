@@ -113,9 +113,9 @@ async function tryPlantId(
 
 /**
  * Split an image data URL into raw bytes plus a matching MIME type and file
- * extension. The web app encodes WebP, Android encodes JPEG, and older
- * clients may send bare base64 with no prefix, so the upload has to carry
- * the real type or PlantNet rejects it.
+ * extension. PlantNet only accepts JPEG and PNG, so every upload is labelled
+ * with its real type (older clients may send bare base64 with no prefix; the
+ * magic bytes are sniffed in that case).
  */
 export function imageFromDataUrl(input: string): { bytes: Buffer; mime: string; ext: string } {
   const match = /^data:([^;,]+)?(?:;base64)?,/i.exec(input);

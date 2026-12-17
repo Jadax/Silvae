@@ -8,7 +8,7 @@ import { auth } from "./firebase";
 export interface IdentifyRequest {
   /** sha256 of the downscaled image bytes — dedupes repeats via the server cache. */
   imageFingerprint: string;
-  /** Downscaled WebP ≤150KB, base64 data URI. Omit only when re-checking a cached fingerprint. */
+  /** Downscaled JPEG ≤150KB, base64 data URI. Omit only when re-checking a cached fingerprint. */
   base64?: string;
   latitude?: number;
   longitude?: number;
