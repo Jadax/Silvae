@@ -29,6 +29,9 @@ Finishes the Android side of 0.5.0 and fixes photo identification on both platfo
   first 50 cache documents and missing the rest.
 - CI runs the Android unit tests and builds the debug APK with the production
   API base so the artifact can use weather and photo ID.
+- Android now targets API 36 (Android 16), which Google Play requires for
+  new releases, and the build tooling was updated to match. Native debug
+  symbols are switched on for the release bundle.
 
 ## 0.5.0 — 2026-11-14
 

@@ -12,13 +12,13 @@ plugins {
 
 android {
     namespace = "org.silvae"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.silvae"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 7
+        targetSdk = 36
+        versionCode = 8
         versionName = "0.5.1"
         vectorDrawables { useSupportLibrary = true }
         // Supplied as -PSILVAE_API_BASE (or an ORG_GRADLE_PROJECT_...
@@ -56,6 +56,9 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
+            // Ship native debug symbols inside the bundle so Play can symbolicate
+            // crashes from Firebase/AndroidX native libraries.
+            ndk { debugSymbolLevel = "FULL" }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
