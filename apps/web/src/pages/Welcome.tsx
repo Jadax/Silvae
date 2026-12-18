@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 
 function friendlyAuthError(err: unknown): string {
@@ -18,8 +18,13 @@ function friendlyAuthError(err: unknown): string {
  * chrome, whenever there's no signed-in account.
  */
 export default function Welcome() {
-  const { signUp, signIn, signInGoogle } = useAuth();
+  const { signUp, signIn, signInGoogle, notice, dismissNotice } = useAuth();
   const [mode, setMode] = useState<"signup" | "signin">("signup");
+
+  // Coming back from Google with an existing password account: point them at sign-in.
+  useEffect(() => {
+    if (notice) setMode("signin");
+  }, [notice]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,6 +80,15 @@ export default function Welcome() {
             ? "Your plants, photos, and care history stay safe and synced across all your devices."
             : "Sign in to pick up where you left off."}
         </p>
+
+        {notice && (
+          <p className="form-error" role="alert">
+            {notice}{" "}
+            <button type="button" className="text-link" onClick={dismissNotice}>
+              Dismiss
+            </button>
+          </p>
+        )}
 
         <form onSubmit={(e) => void submit(e)}>
           {mode === "signup" && (

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.3 - 2026-12-18
+
+- Fixed "Continue with Google" after picking a Google account when an
+  email/password account already uses that email. Android and web now switch
+  to sign-in, remember the Google credential, and link Google to the existing
+  account after the password sign-in succeeds, so Google sign-in works from
+  then on.
+- Registered all Google Play signing certificate fingerprints (current,
+  previous and post-quantum) on the Firebase Android app so Google Sign-In
+  works in Play Store builds.
+- Google sign-in errors on Android are now shown instead of silently ignored.
+
 ## 0.5.2 - 2026-12-17
 
 - Fixed Google sign-in on Android for builds installed from Google Play. The

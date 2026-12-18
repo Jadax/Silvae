@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,11 +13,13 @@ import {
   createUserWithEmailAndPassword,
   deleteUser,
   getRedirectResult,
+  linkWithCredential,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithRedirect,
   signOut,
   updateProfile,
+  type AuthCredential,
   type User,
 } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "./firebase";
@@ -76,6 +79,9 @@ interface AuthContextValue {
   deleteAccount: () => Promise<void>;
   /** Rejects with UnsyncedChangesError unless `force` when offline edits are still queued. */
   signOutUser: (opts?: { force?: boolean }) => Promise<void>;
+  /** Message to show on the sign-in screen (e.g. Google account needs linking). */
+  notice: string | null;
+  dismissNotice: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -85,6 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isFirebaseConfigured ? "loading" : "unconfigured",
   );
   const [user, setUser] = useState<User | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  /** Google credential waiting to be linked after a password sign-in. */
+  const pendingGoogle = useRef<AuthCredential | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -93,7 +102,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!a) return;
     const onOnline = () => void flushPendingWrites();
     window.addEventListener("online", onOnline);
-    void getRedirectResult(a);
+    void getRedirectResult(a).catch((err: unknown) => {
+      const { code, credential } = (err ?? {}) as { code?: string; credential?: AuthCredential };
+      if (code === "auth/account-exists-with-different-credential") {
+        if (credential) pendingGoogle.current = credential;
+        setNotice(
+          "You already have an account with this email. Sign in with your password and we'll link Google to it, so Continue with Google works next time.",
+        );
+      } else if (code && code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        setNotice("Google sign-in didn't finish. Please try again.");
+      }
+    });
 
     // Cloud snapshots land in Dexie; refresh the screens (not the weather) shortly after.
     let refreshTimer: number | undefined;
@@ -151,7 +170,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signIn: async (email, password) => {
         if (!auth) return;
-        await signInWithEmailAndPassword(auth, email, password);
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const pending = pendingGoogle.current;
+        if (pending) {
+          pendingGoogle.current = null;
+          try {
+            await linkWithCredential(cred.user, pending);
+          } catch {
+            // Linking is a convenience; the password sign-in itself succeeded.
+          }
+        }
+        setNotice(null);
       },
       signInGoogle: async () => {
         if (!auth) return;
@@ -188,8 +217,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         queryClient.clear();
       },
+      notice,
+      dismissNotice: () => setNotice(null),
     }),
-    [status, user, queryClient],
+    [status, user, queryClient, notice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

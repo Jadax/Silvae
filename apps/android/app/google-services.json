@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "370944805139-3trs6jks1bled3emj9jlvj9ul0jjfovr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.silvae",
+            "certificate_hash": "f78e03b83e92a284f38012ffe861136c5d6aa108"
+          }
+        },
+        {
           "client_id": "370944805139-77plr1s1k01fn9ugk8f5boo5bub7kbag.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

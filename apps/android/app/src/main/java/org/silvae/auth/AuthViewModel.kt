@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
@@ -50,6 +51,9 @@ class AuthViewModel @Inject constructor(
     private val _form = MutableStateFlow(AuthFormState())
     val form: StateFlow<AuthFormState> = _form
 
+    /** Google credential waiting to be linked after the person signs in with their password. */
+    private var pendingGoogleCredential: AuthCredential? = null
+
     fun setMode(mode: AuthMode) = _form.update { it.copy(mode = mode, error = null) }
     fun setName(value: String) = _form.update { it.copy(name = value) }
     fun setEmail(value: String) = _form.update { it.copy(email = value) }
@@ -64,6 +68,13 @@ class AuthViewModel @Inject constructor(
                     repo.signUp(state.email, state.password, state.name)
                 } else {
                     repo.signIn(state.email, state.password)
+                    // If a Google sign-in was blocked because this email already
+                    // had a password account, link Google now that we've proven
+                    // ownership, so Continue with Google works next time.
+                    pendingGoogleCredential?.let { credential ->
+                        runCatching { repo.linkGoogle(credential) }
+                        pendingGoogleCredential = null
+                    }
                 }
                 _form.update { it.copy(busy = false) }
             } catch (e: Exception) {
@@ -72,12 +83,27 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun onGoogleIdToken(idToken: String) {
+    fun onGoogleIdToken(idToken: String, googleEmail: String? = null) {
         _form.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
+            val credential = repo.googleCredential(idToken)
             try {
-                repo.signInWithGoogleIdToken(idToken)
+                repo.signInWithGoogle(credential)
+                pendingGoogleCredential = null
                 _form.update { it.copy(busy = false) }
+            } catch (e: FirebaseAuthUserCollisionException) {
+                // Firebase allows one account per email. This email already has
+                // a password account: switch to sign-in and link Google to it
+                // once they enter their password.
+                pendingGoogleCredential = credential
+                _form.update {
+                    it.copy(
+                        busy = false,
+                        mode = AuthMode.SIGN_IN,
+                        email = it.email.ifBlank { googleEmail.orEmpty() },
+                        error = "You already have an account with this email. Sign in with your password below and we'll link Google to it, so Continue with Google works next time.",
+                    )
+                }
             } catch (e: Exception) {
                 _form.update { it.copy(busy = false, error = friendlyError(e)) }
             }

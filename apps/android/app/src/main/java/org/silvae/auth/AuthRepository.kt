@@ -1,5 +1,6 @@
 package org.silvae.auth
 
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -39,9 +40,20 @@ class AuthRepository @Inject constructor(private val auth: FirebaseAuth) {
         auth.signInWithEmailAndPassword(email, password).await()
     }
 
-    suspend fun signInWithGoogleIdToken(idToken: String) {
-        val credential = GoogleAuthProvider.getCredential(idToken, null)
+    fun googleCredential(idToken: String): AuthCredential = GoogleAuthProvider.getCredential(idToken, null)
+
+    suspend fun signInWithGoogle(credential: AuthCredential) {
         auth.signInWithCredential(credential).await()
+    }
+
+    /**
+     * Links Google to the already signed-in account. Used after a password
+     * sign-in proves ownership, so "Continue with Google" works next time for
+     * people who first registered with a password on the same email.
+     */
+    suspend fun linkGoogle(credential: AuthCredential) {
+        val user = auth.currentUser ?: return
+        user.linkWithCredential(credential).await()
     }
 
     fun signOut() = auth.signOut()

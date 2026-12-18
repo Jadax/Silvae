@@ -89,7 +89,7 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
         try {
             val account = task.getResult(ApiException::class.java)
             val idToken = account?.idToken
-            if (idToken != null) viewModel.onGoogleIdToken(idToken)
+            if (idToken != null) viewModel.onGoogleIdToken(idToken, account?.email)
             else viewModel.onGoogleError("Google sign-in didn't return a token. Try again.")
         } catch (e: ApiException) {
             viewModel.onGoogleError(friendlyGoogleSignInError(e.statusCode))
