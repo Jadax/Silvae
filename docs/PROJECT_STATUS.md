@@ -39,6 +39,17 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   and linked to Play Console (payments profile 1926-1604-8732). Products are
   created in Play Console after the first build with Billing Library 8 is
   uploaded (Play requires the app to declare billing before products appear).
+- **Play Console service account permissions:** `play-publisher@silvae.iam.gserviceaccount.com`
+  needs app access to Silvae with View app information, **View financial data**
+  and **Manage orders and subscriptions** (plus Release to production/testing
+  for publishing). Purchase APIs return 401 until the financial permissions
+  propagate (minutes to hours after saving).
+- **Products live in Play Console:** subscription `silvae_plus` (base plans
+  `monthly` R49, `yearly` R299, both active, 174 countries) and one-time
+  product `silvae_plus_lifetime` (R599, purchase option `buy`, active).
+  Licence testers list "Silvae testers" includes sharma.tushant@gmail.com, so
+  test purchases are free while that account is a licence tester.
+- **Release notes file:** `apps/android/store-assets/text/whats_new.txt` (0.6.0).
 
 ## What works now
 
