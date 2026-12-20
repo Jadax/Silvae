@@ -113,7 +113,7 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
             ) { Text("♧", color = MaterialTheme.colorScheme.onPrimary, fontSize = 30.sp) }
             Text("Silvae", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, modifier = Modifier.padding(top = 10.dp))
             Text(
-                "Grow happy, free forever",
+                "Grow happy",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 20.dp),
             )

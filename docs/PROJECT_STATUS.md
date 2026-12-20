@@ -1,83 +1,102 @@
 # Silvae project status
 
-Updated: 17 December 2026 (release 0.5.1)
+Updated: 20 December 2026 (release 0.6.0)
 
 ## Current position
 
 Silvae is live on the web at **https://silvae.vercel.app** (auto-deploys from `main`)
-and is published on Google Play as `org.silvae` under Astraiva. The codebase is
-at release 0.5.1: the web PWA, the native Android app, the shared care engine
-and the Vercel API functions all build and pass their tests.
+and on Google Play as `org.silvae` (0.5.3 live; 0.6.0 with Silvae Plus being
+released). The web PWA, the native Android app, the shared care engine and the
+Vercel API functions all build and pass their tests. Releases are automated:
+pushing a `v*` tag builds a signed AAB, uploads it to Google Play's internal
+track and creates a GitHub release; promoting to production is done in Play
+Console.
 
-The Play Store listing was last updated on 12 August 2026 (0.4.x). Release
-0.5.1 (versionCode 7) has been built and signed locally at
-`apps/android/app/build/outputs/bundle/release/app-release.aab` and needs to be
-uploaded in Play Console with the notes in
-`apps/android/store-assets/text/whats_new.txt`.
+## Monetisation (Silvae Plus)
+
+Guardrails: the core app stays free, with **no ads and no data selling, ever**.
+A small monthly photo-ID allowance keeps the paid identification API under
+control; an optional **Silvae Plus** plan makes photo IDs unlimited.
+
+- **Free plan:** every care feature (watering and feeding plans, care history,
+  growth journal, 400-species library, Plant Doctor symptom checklist, reminders,
+  weather) plus **5 photo IDs per calendar month**. Cached results for a photo
+  already identified are free.
+- **Silvae Plus (Android, via Google Play Billing):**
+  - Subscription product `silvae_plus` with base plans `monthly` (R49/month)
+    and `yearly` (R299/year).
+  - One-time product `silvae_plus_lifetime` (R599, lifetime). Play localises
+    prices for other countries automatically.
+  - Unlocks unlimited photo IDs and photo health checks. Everything else stays
+    free.
+- **Enforcement:** `POST /api/identify` checks `entitlements/{uid}` (granted by
+  `POST /api/verify-purchase` after server-side Google Play Developer API
+  verification) and a per-user monthly counter in `usage/{uid}`. Over the limit
+  it returns HTTP 429 `quota_exceeded`; clients show an upgrade message.
+- **Server env:** `PLAY_SERVICE_ACCOUNT_JSON` (Play publisher service account)
+  is required on Vercel for purchase verification.
+- **Merchant account:** Google Payments profile for ASTRAIVA (PTY) LTD created
+  and linked to Play Console (payments profile 1926-1604-8732). Products are
+  created in Play Console after the first build with Billing Library 8 is
+  uploaded (Play requires the app to declare billing before products appear).
 
 ## What works now
 
-- Mandatory accounts (email/password and Google) on web and Android; no guest
-  mode. In-app account and data deletion on both platforms.
-- Web PWA and native Android app (Kotlin, Jetpack Compose, Room, Hilt).
-- Full two-way Firestore sync on both platforms for plants, care history,
-  journal entries/photos/comments and synced preferences (pets, fertiliser).
-  Offline edits queue and send when back online. Signing out wipes the device.
+- Mandatory accounts (email/password and Google, with account linking when a
+  Google sign-in matches an existing password account) on web and Android.
+  In-app account and data deletion on both platforms.
+- Android Google Sign-In works for Play builds: all Play App Signing
+  certificate fingerprints (current, post-quantum and previous) are registered
+  in Firebase.
+- Web PWA and native Android app (Kotlin, Jetpack Compose, Room, Hilt) with
+  two-way Firestore sync for plants, care history, journal entries/photos,
+  comments and synced preferences. Offline edits queue and send on reconnect;
+  signing out wipes the device.
 - Shared care engine: pot size, pot type, soil and hemisphere-aware seasons
   shape watering and feeding; glass pots get a weekly water refresh; "still
   moist" pushes the next watering back; feeding plans use your own fertiliser
   and label dose.
-- 400-species catalog and care guides, pet-safety flags, and "best for your
-  area" estimates from the saved location.
-- Plant Doctor: photo identification through the `/api/identify` proxy (Plant.id
-  first, PlantNet fallback) plus an on-device symptom checklist, pest cheat
-  sheet and diagnosis. Camera and album photo input on web and Android.
+- 400-species catalog and care guides, pet-safety flags, and area/season fit
+  estimates from the saved location.
+- Plant Doctor: photo identification through `/api/identify` (Plant.id first,
+  PlantNet fallback, 90-day result cache) plus an on-device symptom checklist,
+  pest cheat sheet and diagnosis. Camera and album photo input on web and
+  Android. Photo ID is limited to 5 free IDs/month; unlimited with Silvae Plus.
 - Growth journal: photos, notes, comments, before/after comparison, health
   checks on a journal photo, and save a Doctor photo into a plant's journal.
 - Weather-aware care via `/api/weather` (Open-Meteo, Firestore-cached, Cape Town
   region next to `africa-south1`).
 - Daily watering reminders on Android (WorkManager + notifications).
+- Silvae Plus: Android billing integration, server-side purchase verification,
+  entitlement storage in Firestore, Plus screen and account cards.
 - Firestore security rules and indexes deployed; 400 species seeded.
 
-## Issues to address next
+## Release checklist for 0.6.0 (Silvae Plus)
 
-### P0: finish production setup
+1. Add `PLAY_SERVICE_ACCOUNT_JSON` to Vercel Production and redeploy.
+2. Tag `v0.6.0`; the release workflow uploads versionCode 11 to the internal
+   track. (Play requires a bundle with the billing permission before products
+   can be created.)
+3. In Play Console create the subscription `silvae_plus` (base plans `monthly`
+   and `yearly`, auto-renewing, ZAR prices, all countries) and the one-time
+   product `silvae_plus_lifetime`; activate them.
+4. Add a license tester (Play Console > Setup > License testing) and test the
+   purchase, restore and manage-subscription flows on a real device.
+5. Create a production release with the 0.6.0 bundle, paste the new release
+   notes from `apps/android/store-assets/text/whats_new.txt`, submit for review.
+6. Update the Play Store main listing (short + full description) to the new
+   copy in `apps/android/store-assets/text/`.
 
-- **Set `PLANTNET_API_KEY` (or `PLANT_ID_API_KEY`) in Vercel project env.** With
-  neither key set, `/api/identify` returns 503 `no_key` and the app shows
-  "Photo ID isn't set up on this server yet". There are no identification
-  results in the Firestore cache yet, so photo ID has never succeeded in
-  production.
-- **Upload the 0.5.1 AAB to Play Console** (Production or Internal testing),
-  add the "What's new" text from `store-assets/text/whats_new.txt`, and submit.
-  Until then Android users stay on 0.4.x, which does not sync care history or
-  photos (users' local care history will backfill automatically the first time
-  0.5.x runs).
-- **GitHub Actions Play release is not configured.** No `play-production`
-  environment, repo secrets or `SILVAE_API_BASE` variable exist in the repo
-  settings, so the tag-based `android-release.yml` workflow would fail early.
-  Either add those settings (`docs/RELEASE_SETUP.md`) or keep building and
-  uploading releases manually.
+### Next improvements
 
-### P1: quality and coverage
-
-- Add Compose UI tests and smoke-test the release build on a physical device
-  (sign-up, add plant, care logging, photo capture, journal, deletion).
-- Add Firestore emulator tests for `packages/db/firestore.rules`.
-- Add Playwright journeys for the web app (onboarding, add plant, care events,
-  doctor, offline queue).
-- Verify cross-device sync between a signed-in web session and Android.
-- Update Store screenshots after the 0.5.x UI changes.
-
-### Later
-
-- On-device TFLite species/disease models (still a placeholder in
-  `apps/android/.../ml/MlPlaceholder.kt`; no trained models in the repo).
-- Photo storage in Cloudflare R2 (journal images currently sync through
-  Firestore `photo_blobs`, compressed client-side).
-- Sharing/invites are server-side only (the `/api/share-invite` endpoint
-  exists and is auth-gated; no app UI yet) and there is no FCM push delivery.
-- Translations, privacy data export, monitoring.
+- Server-side subscription status refresh on a schedule (without the app
+  opening), e.g. a small cron or checking entitlement expiry in `/api/identify`
+  (expired subscriptions already stop counting as Plus because `expiresAt` is
+  checked on every request).
+- Revenue reporting: Real-time Developer Notifications (Pub/Sub) for
+  renewals/cancellations if Plus takes off.
+- On-device TFLite models and cloud photo storage (R2) remain future work.
+- Translations and more growth/SEO work (prerendered species pages, sitemap).
 
 ## UI/UX direction
 

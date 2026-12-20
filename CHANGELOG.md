@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0 - 2026-12-20
+
+Silvae Plus, the optional way to support the app while keeping core care free.
+
+- New optional Silvae Plus plan on Android via Google Play Billing: monthly and
+  yearly subscriptions plus a one-time lifetime purchase. It unlocks unlimited
+  photo IDs and photo health checks.
+- The free plan keeps every care feature: watering and feeding plans, care
+  history, growth journal, 400-species library, Plant Doctor symptom checklist,
+  reminders and weather. It also includes 5 photo IDs per calendar month;
+  cached results for a photo you already checked are free.
+- Purchases are verified server-side with the Google Play Developer API
+  (/api/verify-purchase). Entitlements live in Firestore with the account, so
+  signing in on the web with the same account unlocks Plus there too.
+- New Silvae Plus screen in the Android app (plans, restore purchases, manage
+  subscription link) and a Silvae Plus card in You and on the web account page.
+- Copy updated to match the new guardrails: free core care, no ads, no data
+  selling. The "free forever" tagline is retired.
+- Google Play payments profile created and linked; Play Billing Library 8 added
+  (Play now requires v8 for new updates).
+
 ## 0.5.3 - 2026-12-18
 
 - Fixed "Continue with Google" after picking a Google account when an

@@ -19,6 +19,8 @@ import org.silvae.data.SettingsRepository
 import org.silvae.data.local.entity.CareEventEntity
 import org.silvae.data.local.entity.PlantEntity
 import org.silvae.data.remote.IdentifyApi
+import org.silvae.data.remote.IdentifyApiException
+import org.silvae.data.remote.friendlyIdentifyMessage
 import org.silvae.domain.care.EnvRepository
 import org.silvae.domain.care.Species
 import org.silvae.domain.care.SpeciesCatalog
@@ -126,7 +128,12 @@ class AddPlantViewModel @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(photoId = PhotoIdState(busy = false, error = e.message ?: "Couldn't identify that photo.")) }
+                val message = if (e is IdentifyApiException) {
+                    friendlyIdentifyMessage(e.code, e.status)
+                } else {
+                    e.message ?: "Couldn't identify that photo."
+                }
+                _state.update { it.copy(photoId = PhotoIdState(busy = false, error = message)) }
             }
         }
     }

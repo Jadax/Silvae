@@ -64,6 +64,22 @@ export default function Account() {
         </button>
         {message && <p className="form-error" role="alert">{message}</p>}
       </div>
+      <div className="card" style={{ maxWidth: 440 }}>
+        <h2>Silvae Plus</h2>
+        <p className="muted">
+          Unlimited plant photo IDs and health checks. The free plan includes 5 photo IDs a month. Subscribe in the
+          Android app on Google Play, then sign in here with the same account to unlock it on the web too. No ads and
+          no data selling, ever.
+        </p>
+        <a
+          className="btn secondary"
+          href="https://play.google.com/store/apps/details?id=org.silvae"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Get Silvae Plus on Google Play
+        </a>
+      </div>
       <SettingsPanel />
       <div className="card" style={{ maxWidth: 440 }}>
         <h2>Delete account and data</h2>

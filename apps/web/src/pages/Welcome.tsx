@@ -69,7 +69,7 @@ export default function Welcome() {
           </svg>
         </span>
         <strong>Silvae</strong>
-        <small>Grow happy, free forever</small>
+        <small>Grow happy</small>
       </div>
 
       <section className="card auth-card">

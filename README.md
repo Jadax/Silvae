@@ -1,13 +1,20 @@
 # Silvae 🌱
 
-Free‑forever plant care platform: web PWA (reference implementation) + native Android. A free account is required to keep your plants and care history safe — AI runs on‑device, no credit card, no paid tiers, ever.
+Plant care platform: web PWA (reference implementation) + native Android. A free account keeps your plants and care history safe and synced across devices. Core care is free for everyone, with no ads and no data selling. An optional **Silvae Plus** plan (Google Play subscription or one-time lifetime purchase) unlocks unlimited photo IDs.
+
+## Monetisation guardrails
+
+- Free core: watering and feeding plans, care history, growth journal, 400-species library, symptom checklist, reminders, weather. No ads. No data selling. Ever.
+- Silvae Plus (optional): unlimited photo IDs and photo health checks. Free accounts get 5 photo IDs per calendar month; cached results are free.
+- Purchases go through Google Play Billing and are verified server-side with the Google Play Developer API (`PLAY_SERVICE_ACCOUNT_JSON` on Vercel). Entitlement lives in Firestore (`entitlements/{uid}`), so Android and web share it.
 
 ## Stack (all free tier, see §6 of the blueprint)
 
 - Firebase Auth + Firestore (Spark) · Vercel Hobby serverless · Cloudflare R2 photos
 - React + Vite + TanStack Query + Dexie (web PWA) · Kotlin + Jetpack Compose (Android)
-- TFLite on‑device species/disease models · Gemma 3 1B chat (opt‑in download)
-- Open‑Meteo (weather) · Plant.id → PlantNet → TFLite identification pipeline
+- TFLite on-device species/disease models · Gemma 3 1B chat (opt-in download)
+- Open-Meteo (weather) · Plant.id → PlantNet → TFLite identification pipeline
+- Google Play Billing (Silvae Plus) · Google Play Developer API (purchase verification)
 
 ## Layout
 
@@ -17,7 +24,7 @@ apps/android      Kotlin + Jetpack Compose (MVVM, Clean Architecture)
 packages/core     shared TS: DTOs (zod), care engine, weather math, placement
 packages/api      OpenAPI spec + generated client
 packages/db       Firestore schema + rules + indexes (source of truth)
-server/functions  Vercel serverless (TS): plant-id proxy, weather proxy, share/notify
+server/functions  Vercel serverless (TS): identify proxy, weather proxy, purchase verification, share/notify
 data/species      seeded care dataset (JSON, per-species)
 data/disease      symptom → disease mapping tables
 ml/               training/eval notebooks + model conversion (Colab, free)
@@ -28,7 +35,7 @@ docs/             this blueprint, CONTENT.md, SECURITY.md
 
 ```bash
 pnpm install
-cp .env.example apps/web/.env.local   # fill in VITE_FIREBASE_CONFIG — required, accounts are mandatory
+cp .env.example apps/web/.env.local   # fill in VITE_FIREBASE_CONFIG - required, accounts are mandatory
 pnpm dev          # apps/web at http://localhost:5173
 ```
 
@@ -39,7 +46,8 @@ Open `apps/android` in Android Studio (minSdk 26).
 ## Docs
 
 - **Architecture, constraints, quotas, roadmap:** [`docs/SILVAE_BLUEPRINT.md`](docs/SILVAE_BLUEPRINT.md)
+- **Current status and release steps:** [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 
 ## License
 
-MIT (app). Models/data per their own licenses. Donations welcome; nothing is gated.
+MIT (app). Models/data per their own licenses.

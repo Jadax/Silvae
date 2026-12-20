@@ -1,6 +1,5 @@
-Silvae 0.5.3
-- Continue with Google now works reliably, including for accounts that started with a password.
-- Clear messages if Google sign-in is cancelled or fails.
-- Care history, journal photos, notes and pets sync between your phone and the web app.
-- Seasons follow your hemisphere; pot size and type shape your watering and feeding plan.
-- Take a photo with the camera or pick one from your album in Add Plant, Plant Doctor and the journal.
+Silvae 0.6.0
+- Silvae Plus is here: unlimited plant photo IDs and health checks with a monthly, yearly or one-time plan.
+- The free plan still includes every care feature and 5 photo IDs a month.
+- No ads. No data selling. Ever.
+- Care plans, journal and reminders keep working offline and sync across devices.

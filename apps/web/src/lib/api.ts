@@ -82,6 +82,8 @@ export function describeIdentifyError(err: unknown): string {
     switch (err.code) {
       case "no_key":
         return "Photo ID isn't set up on this server yet. Try searching the catalog below.";
+      case "quota_exceeded":
+        return "You've used your 5 free photo IDs this month. Silvae Plus gives you unlimited IDs: subscribe in the Android app (You > Silvae Plus) and sign in here with the same account.";
       case "budget_exhausted":
         return "Today's identification budget is used up. Try again tomorrow, or search the catalog below.";
       case "upstream":

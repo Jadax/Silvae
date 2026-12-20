@@ -53,6 +53,7 @@ import org.silvae.ui.nav.Destinations
 import org.silvae.ui.onboarding.OnboardingScreen
 import org.silvae.ui.account.SettingsViewModel
 import org.silvae.ui.plantdetail.PlantDetailScreen
+import org.silvae.ui.plus.PlusScreen
 import org.silvae.ui.speciesguide.SpeciesGuideScreen
 import org.silvae.ui.theme.SilvaeTheme
 
@@ -168,7 +169,12 @@ private fun SilvaeNavHost(navController: NavHostController, padding: PaddingValu
             SpeciesGuideScreen(padding = padding, onBack = { navController.popBackStack() })
         }
         composable(Destinations.DOCTOR) { DoctorScreen(padding = padding) }
-        composable(Destinations.ACCOUNT) { AccountScreen(padding) }
+        composable(Destinations.ACCOUNT) {
+            AccountScreen(padding, onOpenPlus = { navController.navigate(Destinations.PLUS) })
+        }
+        composable(Destinations.PLUS) {
+            PlusScreen(padding = padding, onBack = { navController.popBackStack() })
+        }
         composable(Destinations.ADD_PLANT) {
             AddPlantScreen(
                 padding = padding,

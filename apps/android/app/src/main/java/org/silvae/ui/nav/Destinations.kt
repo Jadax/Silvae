@@ -5,6 +5,7 @@ object Destinations {
     const val DISCOVER = "discover"
     const val DOCTOR = "doctor"
     const val ACCOUNT = "account"
+    const val PLUS = "plus"
     const val ADD_PLANT = "add_plant"
     const val PLANT_DETAIL = "plant/{plantId}"
     const val SPECIES_GUIDE = "species/{slug}"

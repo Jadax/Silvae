@@ -18,8 +18,8 @@ android {
         applicationId = "org.silvae"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.5.3"
+        versionCode = 11
+        versionName = "0.6.0"
         vectorDrawables { useSupportLibrary = true }
         // Supplied as -PSILVAE_API_BASE (or an ORG_GRADLE_PROJECT_...
         // environment variable) for each deployment. Keep the default empty
@@ -110,6 +110,7 @@ dependencies {
     implementation(libs.play.services.auth)
     implementation(libs.play.services.location)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.billing.ktx)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

@@ -41,19 +41,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.silvae.auth.AuthStatus
 import org.silvae.auth.AuthViewModel
+import org.silvae.ui.plus.PlusViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun AccountScreen(
     padding: PaddingValues,
+    onOpenPlus: () -> Unit,
     authViewModel: AuthViewModel = hiltViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     deleteAccountViewModel: DeleteAccountViewModel = hiltViewModel(),
+    plusViewModel: PlusViewModel = hiltViewModel(),
 ) {
     val status by authViewModel.status.collectAsState()
     val settings by settingsViewModel.settings.collectAsState()
     val location by settingsViewModel.location.collectAsState()
     val deleteState by deleteAccountViewModel.state.collectAsState()
+    val plusState by plusViewModel.state.collectAsState()
     val context = LocalContext.current
     var confirmingDelete by remember { mutableStateOf(false) }
     var pendingSignOut by remember { mutableStateOf(0) }
@@ -102,6 +106,26 @@ fun AccountScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                     modifier = Modifier.padding(top = 12.dp),
                 ) { Text("Sign out") }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text("Silvae Plus", fontWeight = FontWeight.Bold)
+                Text(
+                    if (plusState.plus) "You're a supporter. Unlimited photo IDs are active."
+                    else "Unlimited plant photo IDs and health checks. The free plan includes 5 photo IDs a month.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = onOpenPlus,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                    modifier = Modifier.padding(top = 10.dp),
+                ) { Text(if (plusState.plus) "Manage Silvae Plus" else "Get Silvae Plus") }
             }
         }
 

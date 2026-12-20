@@ -42,6 +42,17 @@ data class IdentifyResponse(
 
 class IdentifyApiException(val code: String, val status: Int) : Exception(code)
 
+/** Turns an identify API error code into something a person can act on. */
+fun friendlyIdentifyMessage(code: String, status: Int): String = when (code) {
+    "no_key" -> "Photo ID isn't set up on this server yet. Try the checklist below."
+    "quota_exceeded" ->
+        "You've used your 5 free photo IDs this month. Silvae Plus gives you unlimited IDs: open You, then Silvae Plus."
+    "budget_exhausted" -> "Today's identification budget is used up. Try again tomorrow."
+    "upstream" -> "The identification service is temporarily unavailable. Try again in a moment."
+    "unauthorized" -> "Sign-in expired. Restart the app and try again."
+    else -> if (status == 429) "Too many requests. Try again in a minute." else "Identification failed. Check your connection and try again."
+}
+
 /**
  * Client for the shared `/api/identify` Vercel function — same server the web
  * app calls (server/functions/api/identify.ts), now auth-gated, so we send

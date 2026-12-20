@@ -10,7 +10,7 @@ export default defineConfig({
       manifest: {
         name: "Silvae",
         short_name: "Silvae",
-        description: "Free plant care with watering reminders, a plant doctor, and a growth journal.",
+        description: "Plant care with watering reminders, a plant doctor, and a growth journal. Free core care, no ads.",
         theme_color: "#2d7650",
         background_color: "#fffaf0",
         display: "standalone",

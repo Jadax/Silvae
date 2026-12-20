@@ -1,13 +1,17 @@
-Silvae helps you keep houseplants (and outdoor ones) alive and thriving — free, forever, no ads, no subscription.
+Silvae helps you keep houseplants and outdoor plants happy. The core app is free: watering and feeding plans that adapt to your pot, soil, season and local weather, a 400-species care library, a Plant Doctor symptom checker, a growth journal and gentle reminders. No ads, and your data is never sold.
 
-🌱 Personal care plans — every plant gets a watering schedule that adapts to your pot, soil, and the real weather at your location.
+🌱 Personal care plans - every plant gets a watering schedule shaped by its pot size and type, soil, and the real weather at your location. Feeding advice uses your own fertiliser and label dose. Plants growing in a glass of water get a weekly refresh reminder.
 
-🔍 400-species library — browse detailed care guides, filter for pet-safe plants, and see what fits your climate.
+🌿 400-species library - browse detailed care guides, filter for pet-safe plants, and see which species suit your area and season.
 
-🩺 Plant Doctor — identify a plant from a photo, or answer a quick symptom checklist to get a likely cause and treatment steps.
+🩺 Plant Doctor - identify a plant from a photo, or answer a quick symptom checklist to get a likely cause and treatment steps. Save a checked photo straight into a plant's journal.
 
-📸 Growth journal — log photos and notes over time, compare before and after, and watch your plants grow.
+📸 Growth journal - log photos and notes over time, compare before and after, and watch your plants grow.
 
-🔔 Gentle reminders — a nudge when something's thirsty, nothing more.
+🔔 Gentle reminders - a nudge when something is thirsty, nothing more.
 
-Your data is yours: everything works offline-first and syncs across your devices once you sign in. No ads, no data sold, ever.
+💚 Silvae Plus (optional) - free accounts get 5 photo IDs a month. Silvae Plus unlocks unlimited photo IDs and health checks with a monthly or yearly subscription, or a one-time lifetime purchase. Every care feature stays free for everyone.
+
+Your data is yours: everything works offline-first and syncs across your devices once you sign in. No ads. No data sold. Ever.
+
+Free plant care: watering schedules, a plant doctor, photo ID and a growth journal.

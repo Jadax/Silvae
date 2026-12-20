@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import org.silvae.data.remote.IdentifyApi
 import org.silvae.data.remote.IdentifyApiException
 import org.silvae.data.remote.IdentifyResponse
+import org.silvae.data.remote.friendlyIdentifyMessage
 import org.silvae.domain.care.Species
 import org.silvae.domain.care.SpeciesCatalog
 import org.silvae.domain.care.SpeciesMatcher
@@ -61,7 +62,7 @@ class DoctorViewModel @Inject constructor(
                 val pest = pestFromDiseaseName(result.disease?.name)
                 _ui.update { it.copy(photoId = PhotoIdState(busy = false, result = result, matchedSpecies = matches, pest = pest)) }
             } catch (e: IdentifyApiException) {
-                _ui.update { it.copy(photoId = PhotoIdState(busy = false, error = friendlyIdentifyError(e))) }
+                _ui.update { it.copy(photoId = PhotoIdState(busy = false, error = friendlyIdentifyMessage(e.code, e.status))) }
             } catch (e: Exception) {
                 _ui.update { it.copy(photoId = PhotoIdState(busy = false, error = e.message ?: "Identification failed.")) }
             }
@@ -73,12 +74,4 @@ class DoctorViewModel @Inject constructor(
     fun checkSymptoms() = _ui.update { it.copy(results = diagnose(it.symptoms)) }
 
     fun reset() = _ui.update { it.copy(symptoms = Symptoms(), results = null) }
-}
-
-private fun friendlyIdentifyError(e: IdentifyApiException): String = when (e.code) {
-    "no_key" -> "Photo ID isn't set up on this server yet. Try the checklist below."
-    "budget_exhausted" -> "Today's identification budget is used up. Try again tomorrow."
-    "upstream" -> "The identification service is temporarily unavailable. Try again in a moment."
-    "unauthorized" -> "Sign-in expired. Restart the app and try again."
-    else -> if (e.status == 429) "Too many requests. Try again in a minute." else "Identification failed. Check your connection and try again."
 }

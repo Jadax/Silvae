@@ -17,6 +17,10 @@ what data is collected or where it goes.
 | Photos submitted to Plant Doctor's photo ID | Only when you use that feature | Sent to Plant.id/PlantNet via our server proxy; the image itself is not retained after the request, only the identification result is cached (90 days, keyed by an image fingerprint, not linked to your account) | Species/health identification |
 
 No financial info, contacts, SMS, call logs, or browsing history are collected.
+
+**Silvae Plus purchases:** payments are processed by Google Play. We never receive or store card details. The app sends the Play purchase token to our server, which verifies it with the Google Play Developer API and stores the entitlement (plan, expiry) with the account in Firestore. Declare no additional data types for Play Billing purchases.
+
+**Monetisation:** free core with no ads and no data sold. Optional Silvae Plus subscription (monthly/yearly) or one-time lifetime purchase unlocks unlimited photo IDs; free accounts get 5 photo IDs a month.
 The "health" / "disease" data mentioned above is about the **plant's**
 condition, not the user's — don't answer Play Console's Health data-safety
 questions as if it collects user health data.

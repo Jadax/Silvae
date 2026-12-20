@@ -2,7 +2,7 @@
 
 Lead designer note (Aug 2026): this brief turns competitor research into a concrete,
 science-honest product direction. It deliberately **steals the good parts and fixes the
-documented failures** of the category leaders, within Silvae's hard constraints: $0 forever,
+documented failures** of the category leaders, within Silvae's hard constraints: free core, no ads, no data selling,
 local-first, WCAG AA.
 
 ## 1. What the category does well (stolen)
@@ -23,7 +23,7 @@ local-first, WCAG AA.
    learns.** Watering is a loop: we suggest a date, you tell us "watered" or "still moist",
    and the cadence adapts to your actual drying pattern, silently shifting with season/temp.
 2. **Paywalls gate the useful parts.** Every leader hides the light meter, journal, or
-   diagnosis behind $30–60/yr. **Silvae: free forever.** Not a free tier — the product.
+   diagnosis behind $30–60/yr. **Silvae: every care feature is free.** An optional Silvae Plus plan only extends photo IDs.
 3. **Weather without location is fake.** Planta auto-detects but users can't change it and it
    ignores outdoor beds. **Silvae: location is a real setting** (auto-detect or manual city),
    surfaces season/temp/humidity, and outdoor plants get real outdoor logic (frost, heat, rain).

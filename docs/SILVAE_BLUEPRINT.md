@@ -4,6 +4,8 @@
 
 > **The Silvae Promise:** Every feature below ships with $0 recurring cost, no credit card, no paid tier, no trial that expires. Anything that cannot run for free is either replaced by a free equivalent or removed. Donations are welcome but never gate a feature.
 
+> **Update (0.6.0, Dec 2026):** the monetisation guardrails changed. Core plant care stays free with no ads and no data selling. An optional Silvae Plus plan (Google Play subscription or one-time lifetime purchase) unlocks unlimited photo IDs and health checks; the free plan includes 5 photo IDs a month. Google Play Billing and purchase verification are now part of the stack. See docs/PROJECT_STATUS.md for current status.
+
 ---
 
 ## 0. Non‑Negotiable Constraints (recap)

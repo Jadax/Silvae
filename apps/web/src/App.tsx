@@ -67,7 +67,7 @@ export default function App() {
         <div className="auth-brand">
           <span className="brand-mark" aria-hidden><LeafIcon /></span>
           <strong>Silvae</strong>
-          <small>Grow happy, free forever</small>
+          <small>Grow happy</small>
         </div>
         <section className="card auth-card">
           <span className="eyebrow">Setup needed</span>

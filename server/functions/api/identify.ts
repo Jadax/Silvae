@@ -1,5 +1,13 @@
 import { z } from "zod";
 import { admin, requireUid, AuthError } from "../lib/firebase.js";
+import {
+  FREE_MONTHLY_LIMIT,
+  entitlementActive,
+  monthKey,
+  nextMonthStart,
+  usedThisMonth,
+  type Entitlement,
+} from "../lib/quota.js";
 
 const Body = z.object({
   imageFingerprint: z.string().min(8),
@@ -171,8 +179,9 @@ export default async function handler(req: Request): Promise<Response> {
 
   // Plant.id/PlantNet quota is a shared, cost-sensitive pool (blueprint D-4) —
   // require a real account so an anonymous script can't drain the daily budget.
+  let uid: string;
   try {
-    await requireUid(req);
+    uid = await requireUid(req);
   } catch (err) {
     if (err instanceof AuthError) return Response.json({ error: "unauthorized" }, { status: 401 });
     throw err;
@@ -210,6 +219,40 @@ export default async function handler(req: Request): Promise<Response> {
     }
   }
 
+  const now = new Date();
+  const month = monthKey(now);
+
+  // Silvae Plus is unlimited; free accounts get a small monthly allowance of
+  // upstream photo identifications. Cache hits above are free and don't count.
+  // Firestore trouble fails open so identification keeps working.
+  let plus = false;
+  if (db) {
+    try {
+      const ent = await db.collection("entitlements").doc(uid).get();
+      plus = entitlementActive(ent.data() as Entitlement | undefined, now);
+    } catch {
+      plus = false;
+    }
+    if (!plus) {
+      try {
+        const usageSnap = await db.collection("usage").doc(uid).get();
+        const used = usedThisMonth(usageSnap.data(), month);
+        if (used >= FREE_MONTHLY_LIMIT) {
+          return Response.json(
+            {
+              error: "quota_exceeded",
+              limit: FREE_MONTHLY_LIMIT,
+              resetAt: nextMonthStart(now).toISOString(),
+            },
+            { status: 429 },
+          );
+        }
+      } catch {
+        // usage read failed — allow the attempt
+      }
+    }
+  }
+
   const plantIdKey = process.env.PLANT_ID_API_KEY;
   const plantNetKey = process.env.PLANTNET_API_KEY;
   if (!plantIdKey && !plantNetKey) {
@@ -237,6 +280,22 @@ export default async function handler(req: Request): Promise<Response> {
   if (!res.ok) return res;
 
   const result = (await res.json()) as Record<string, unknown>;
+  if (db && !plus) {
+    try {
+      const usageRef = db.collection("usage").doc(uid);
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(usageRef);
+        const current = usedThisMonth(snap.data(), month);
+        tx.set(
+          usageRef,
+          { month, count: current + 1, updatedAt: new Date().toISOString() },
+          { merge: true },
+        );
+      });
+    } catch {
+      // usage tracking failed — the fresh result is still returned
+    }
+  }
   if (db) {
     try {
       await db

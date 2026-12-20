@@ -1,8 +1,8 @@
 {
   "name": "silvae",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "private": true,
-  "description": "Silvae — free-forever plant care platform (web PWA + Android).",
+  "description": "Silvae - plant care platform: free core + optional Silvae Plus (web PWA + Android).",
   "license": "MIT",
   "packageManager": "pnpm@10.30.2",
   "engines": {
