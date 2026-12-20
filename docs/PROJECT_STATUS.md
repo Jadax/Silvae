@@ -82,21 +82,27 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   entitlement storage in Firestore, Plus screen and account cards.
 - Firestore security rules and indexes deployed; 400 species seeded.
 
-## Release checklist for 0.6.0 (Silvae Plus)
+## 0.6.0 release status (Silvae Plus)
 
-1. `PLAY_SERVICE_ACCOUNT_JSON` is set on Vercel Production (added 20 Dec 2026).
-2. Tag `v0.6.0`; the release workflow uploads versionCode 11 to the internal
-   track. (Play requires a bundle with the billing permission before products
-   can be created.)
-3. In Play Console create the subscription `silvae_plus` (base plans `monthly`
-   and `yearly`, auto-renewing, ZAR prices, all countries) and the one-time
-   product `silvae_plus_lifetime`; activate them.
-4. Add a license tester (Play Console > Setup > License testing) and test the
-   purchase, restore and manage-subscription flows on a real device.
-5. Create a production release with the 0.6.0 bundle, paste the new release
-   notes from `apps/android/store-assets/text/whats_new.txt`, submit for review.
-6. Update the Play Store main listing (short + full description) to the new
-   copy in `apps/android/store-assets/text/`.
+Done:
+1. `PLAY_SERVICE_ACCOUNT_JSON` is set on Vercel Production and deployed.
+2. Tag `v0.6.0` built and uploaded versionCode 11 to the internal track; CI green.
+3. Play Console products are active: subscription `silvae_plus` (base plans
+   `monthly` R49, `yearly` R299) and one-time product `silvae_plus_lifetime`
+   (R599). The play-publisher service account has View financial data and
+   Manage orders and subscriptions so purchase verification reaches the Play
+   Developer API.
+4. Licence tester list "Silvae testers" contains sharma.tushant@gmail.com.
+5. Production release 11 (0.6.0) with en-GB release notes, plus the updated
+   store listing (name "Silvae: Plant Care & ID", new short and full
+   descriptions) were submitted together and are in review.
+
+Still to check on a real phone once 0.6.0 is approved:
+- Test purchase (subscription monthly/yearly and lifetime) with the licence
+  tester account in Play Store; confirm Plus activates, restore works and
+  Manage subscription opens Play.
+- Confirm the free quota message appears after 5 photo IDs in a month and that
+  Plus removes the limit on the device.
 
 ### Next improvements
 
