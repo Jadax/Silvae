@@ -1,4 +1,4 @@
-# Silvae project status
+﻿# Silvae project status
 
 Updated: 20 December 2026 (release 0.6.0)
 
@@ -73,7 +73,7 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
 
 ## Release checklist for 0.6.0 (Silvae Plus)
 
-1. Add `PLAY_SERVICE_ACCOUNT_JSON` to Vercel Production and redeploy.
+1. `PLAY_SERVICE_ACCOUNT_JSON` is set on Vercel Production (added 20 Dec 2026).
 2. Tag `v0.6.0`; the release workflow uploads versionCode 11 to the internal
    track. (Play requires a bundle with the billing permission before products
    can be created.)
