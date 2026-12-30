@@ -115,6 +115,7 @@ p { margin: .45rem 0 1rem; }
 .btn.danger { background: var(--danger); }
 .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
 .text-link { color: var(--brand); font-weight: 700; text-decoration: none; }
+button.text-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 
 .plant-grid, .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 1.15rem; }
 .plant-card { overflow: hidden; display: flex; flex-direction: column; min-height: 270px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
@@ -193,10 +194,16 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .species-options button > span:first-child { font-size: 1.15rem; }
 .species-options small { display: block; color: var(--muted); font-size: .75rem; }
 .species-options b { color: var(--brand-strong); }
+.custom-species-button { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: .55rem; width: 100%; padding: .8rem .9rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--text); cursor: pointer; text-align: left; }
+.custom-species-button:hover, .custom-species-button.selected { background: var(--brand-soft); border-color: var(--brand); }
+.custom-species-button > span:first-child { font-size: 1.15rem; }
+.custom-species-button small { display: block; color: var(--muted); font-size: .78rem; margin-top: .12rem; }
+.custom-species-button b { color: var(--brand-strong); }
 .optional { color: var(--muted); font-size: .75rem; font-weight: 500; }
 .setup-actions { display: flex; justify-content: space-between; gap: .75rem; margin-top: .25rem; }
 .setup-actions .btn:last-child { margin-left: auto; }
 .form-error { margin: 0; color: var(--danger); font-size: .9rem; font-weight: 700; }
+.form-success { margin: 0; color: var(--brand-strong); font-size: .9rem; font-weight: 700; }
 
 .identify-card { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.1rem; padding: 1rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface-soft); }
 .identify-row { display: flex; align-items: center; gap: .85rem; }
@@ -468,6 +475,7 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .onboard-card h2 { margin: 0; font-size: 1.55rem; }
 .onboard-ctas { display: grid; gap: .65rem; justify-items: start; }
 .onboard-ctas .btn { width: 100%; }
+.onboard-ctas .text-link { justify-self: center; }
 .onboard-actions { display: flex; justify-content: space-between; gap: .75rem; margin-top: .25rem; }
 .onboard-actions .btn:last-child { margin-left: auto; }
 

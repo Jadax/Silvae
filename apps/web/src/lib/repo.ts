@@ -125,6 +125,7 @@ function toCloudPlant(row: PlantRow): Record<string, unknown> {
     base.avatarPhotoUrl = row.avatarPhotoUrl;
   }
   if (row.nextWaterAt) base.schedule = { nextWaterAt: row.nextWaterAt };
+  if (row.feedOnly) base.feedOnly = true;
   if (row.plantedAt) base.createdAt = row.plantedAt;
   return base;
 }
@@ -147,6 +148,7 @@ function fromCloudPlant(id: string, data: DocumentData): PlantRow {
     plantedAt: typeof data.createdAt === "string" ? data.createdAt : undefined,
     nextWaterAt:
       data.schedule && typeof data.schedule.nextWaterAt === "string" ? data.schedule.nextWaterAt : undefined,
+    feedOnly: data.feedOnly === true ? true : undefined,
     rev: typeof data.rev === "string" ? data.rev : undefined,
     sharedWith: [],
   };

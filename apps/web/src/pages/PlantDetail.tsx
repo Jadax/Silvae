@@ -68,6 +68,7 @@ export default function PlantDetail() {
 
   /** Re-count the watering schedule from the (just changed) care history. */
   async function reschedule(current: PlantRow) {
+    if (current.feedOnly) return;
     const history = await careHistory(current.id, 60);
     await savePlant(rescheduleWater(current, species, env, history));
   }
@@ -96,8 +97,9 @@ export default function PlantDetail() {
   const remove = useMutation({ mutationFn: () => deletePlant(id), onSuccess: () => navigate("/") });
   const update = useMutation({
     mutationFn: async (next: PlantRow) => {
-      await savePlant(next);
-      await reschedule(next);
+      const clean = next.feedOnly ? { ...next, nextWaterAt: undefined } : next;
+      await savePlant(clean);
+      if (!clean.feedOnly) await reschedule(clean);
     },
     onSuccess: () => {
       refresh();
@@ -140,15 +142,18 @@ export default function PlantDetail() {
     );
   }
 
+  const feedOnly = plant.feedOnly === true;
   const inWater = plant.potType === "glass";
   const verb = waterVerb(plant);
   const lastWater = lastDone(events, "water");
   const lastCheck = lastDone(events, "moist_check");
   const action = nextActionFor(lastWater?.toISOString(), lastCheck?.toISOString());
   const schedule = computeSchedule(plant, species, env, lastWateredAt(plant, events));
-  const nextWater = plant.nextWaterAt ? new Date(plant.nextWaterAt) : schedule?.nextAt;
-  const status = waterStatusLabel(nextWater, verb, action);
-  const waterAmount = species && env && !inWater
+  const nextWater = feedOnly ? undefined : plant.nextWaterAt ? new Date(plant.nextWaterAt) : schedule?.nextAt;
+  const status = feedOnly
+    ? { label: "Feeding only", tone: "neutral" as const, days: undefined }
+    : waterStatusLabel(nextWater, verb, action);
+  const waterAmount = !feedOnly && species && env && !inWater
     ? irrigation(species, env, { potSizeCm: plant.potSizeCm, outdoor: plant.locationType === "outdoor" })
     : undefined;
   const season = env?.season ?? currentSeason(place?.lat);
@@ -202,22 +207,26 @@ export default function PlantDetail() {
           <span className="eyebrow">Next up</span>
           <h2>{status.label}</h2>
           <p>
-            {nextWater
-              ? action === "check"
-                ? `Check ${plant.name}'s soil around ${formatDate(nextWater)}. Water only if it's dry.`
-                : `${verb} ${plant.name} around ${formatDate(nextWater)}.`
-              : "Working out the best schedule."}
+            {feedOnly
+              ? `Watering reminders are off for ${plant.name}. We'll track feeding and care.`
+              : nextWater
+                ? action === "check"
+                  ? `Check ${plant.name}'s soil around ${formatDate(nextWater)}. Water only if it's dry.`
+                  : `${verb} ${plant.name} around ${formatDate(nextWater)}.`
+                : "Working out the best schedule."}
             {lastWater ? ` Last done ${formatDate(lastWater)}.` : ""}
           </p>
-          <span className={`care-pill ${status.tone === "due" ? "due" : "happy"}`}><i />{status.tone === "due" ? "Needs attention" : "Looking good"}</span>
+          <span className={`care-pill ${status.tone === "due" ? "due" : status.tone === "neutral" ? "neutral" : "happy"}`}><i />{status.tone === "due" ? "Needs attention" : status.tone === "neutral" ? "Feeding only" : "Looking good"}</span>
         </div>
-        <div className="care-fact">
-          <span aria-hidden>💧</span>
-          <div>
-            <small>{inWater ? "Water" : "How much"}</small>
-            <strong>{inWater ? "Top up, refresh weekly" : waterAmount ? `≈ ${waterAmount.amountMl} ml` : "Checking weather..."}</strong>
+        {!feedOnly && (
+          <div className="care-fact">
+            <span aria-hidden>💧</span>
+            <div>
+              <small>{inWater ? "Water" : "How much"}</small>
+              <strong>{inWater ? "Top up, refresh weekly" : waterAmount ? `≈ ${waterAmount.amountMl} ml` : "Checking weather..."}</strong>
+            </div>
           </div>
-        </div>
+        )}
         <div className="care-fact"><span aria-hidden>☀️</span><div><small>Ideal light</small><strong>{species ? `${species.ideal.luxMin}–${species.ideal.luxMax} lux` : "n/a"}</strong></div></div>
         {feed && (
           <div className="care-fact">
@@ -242,7 +251,7 @@ export default function PlantDetail() {
         </details>
       ) : (
         <>
-          {(schedule || waterAmount) && (
+          {!feedOnly && (schedule || waterAmount) && (
             <details className="care-details">
               <summary>Why this schedule?</summary>
               <ul className="modifier-list">
@@ -289,7 +298,7 @@ export default function PlantDetail() {
           </label>
         </div>
         <div className="care-actions">
-          {LOGGABLE.map((type) => (
+          {(feedOnly ? LOGGABLE.filter((type) => type !== "water" && type !== "moist_check") : LOGGABLE).map((type) => (
             <button
               key={type}
               className={type === "water" ? "btn" : "btn secondary"}
@@ -300,7 +309,7 @@ export default function PlantDetail() {
             </button>
           ))}
         </div>
-        <p className="muted care-hint">Still damp? Still moist logs a check and gives the next watering one more day.</p>
+        {!feedOnly && <p className="muted care-hint">Still damp? Still moist logs a check and gives the next watering one more day.</p>}
         {repotting && (
           <RepotForm
             current={plant.potSizeCm}
@@ -415,6 +424,7 @@ function EditPlantCard({ plant, saving, error, onSave }: { plant: PlantRow; savi
   const [soilType, setSoilType] = useState(plant.soilType);
   const [potSizeCm, setPotSizeCm] = useState(String(plant.potSizeCm ?? ""));
   const [notes, setNotes] = useState(plant.notes ?? "");
+  const [feedOnly, setFeedOnly] = useState(plant.feedOnly === true);
   const [photo, setPhoto] = useState<File>();
   const isGlassPot = potType === "glass";
   return (
@@ -430,9 +440,13 @@ function EditPlantCard({ plant, saving, error, onSave }: { plant: PlantRow; savi
         <label>Pot size (cm across the top)<input type="number" min="1" value={potSizeCm} onChange={(event) => setPotSizeCm(event.target.value)} /></label>
         <label>Plant photo<input type="file" accept="image/*" onChange={(event) => setPhoto(event.target.files?.[0])} /></label>
       </div>
+      <label className="check">
+        <input type="checkbox" checked={feedOnly} onChange={(event) => setFeedOnly(event.target.checked)} />
+        Skip watering reminders (I water it automatically)
+      </label>
       <label>Notes<textarea value={notes} rows={3} onChange={(event) => setNotes(event.target.value)} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="btn" disabled={saving || !name.trim()} onClick={() => void onSave({ name: name.trim(), spotName: spotName.trim() || undefined, locationType, potType, soilType: isGlassPot ? "well-draining" : soilType, potSizeCm: Number(potSizeCm) || undefined, notes: notes.trim() || undefined }, photo)}>Save changes</button>
+      <button className="btn" disabled={saving || !name.trim()} onClick={() => void onSave({ name: name.trim(), spotName: spotName.trim() || undefined, locationType, potType, soilType: isGlassPot ? "well-draining" : soilType, potSizeCm: Number(potSizeCm) || undefined, notes: notes.trim() || undefined, feedOnly: feedOnly || undefined }, photo)}>Save changes</button>
     </section>
   );
 }

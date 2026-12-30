@@ -6,7 +6,7 @@ import { addPlant, logCareEvent, savePlant } from "../lib/repo";
 import { prepareAvatar, saveJournalPhoto } from "../lib/photos";
 import { describeIdentifyError, type IdentifyResponse } from "../lib/api";
 import { identifyFromFile, pestFromDisease, type MatchedSpecies } from "../lib/identify";
-import { SPECIES } from "../lib/seed";
+import { customSpeciesSlug, speciesBySlug, SPECIES } from "../lib/seed";
 import { usePlace, useSaveSettings } from "../lib/settings";
 import { useWeather } from "../hooks/useWeather";
 import { DAY, envForPlant, potLabel, rescheduleWater } from "../lib/care";
@@ -44,6 +44,7 @@ export default function AddPlant() {
   const [soilType, setSoilType] = useState<(typeof SOIL_TYPES)[number]>("standard");
   const [potSizeCm, setPotSizeCm] = useState("15");
   const [notes, setNotes] = useState("");
+  const [feedOnly, setFeedOnly] = useState(false);
   const [wateredAgo, setWateredAgo] = useState<number | null>(0);
   const [fedAgo, setFedAgo] = useState<number | null>(null);
   const [photoFile, setPhotoFile] = useState<File | undefined>();
@@ -55,16 +56,24 @@ export default function AddPlant() {
   const [idResult, setIdResult] = useState<IdentifyResponse | null>(null);
   const [idError, setIdError] = useState<string | null>(null);
 
-  const species = SPECIES.find((entry) => entry.slug === speciesSlug);
+  const species = speciesBySlug(speciesSlug);
   const isGlassPot = potType === "glass";
+  const searchText = speciesSearch.trim();
   const matches = useMemo(() => {
     const query = speciesSearch.trim().toLowerCase();
-    if (!query) return SPECIES.slice(0, 18);
+    if (!query) return SPECIES.slice(0, 24);
     return SPECIES.filter((entry) =>
       entry.scientificName.toLowerCase().includes(query) ||
       entry.commonNames.some((common: string) => common.toLowerCase().includes(query)),
-    ).slice(0, 18);
+    ).slice(0, 24);
   }, [speciesSearch]);
+  const customSlug = searchText.length >= 2 ? customSpeciesSlug(searchText) : "";
+  const exactLibraryMatch = Boolean(
+    searchText && SPECIES.some((entry) =>
+      entry.commonNames.some((common) => common.toLowerCase() === searchText.toLowerCase()) ||
+      entry.scientificName.toLowerCase() === searchText.toLowerCase(),
+    ),
+  );
 
   function selectPhoto(file: File | undefined) {
     if (!file) return;
@@ -144,18 +153,21 @@ export default function AddPlant() {
         notes: notes.trim() || undefined,
         avatarPhotoUrl: photoFile ? await prepareAvatar(photoFile) : undefined,
         plantedAt: now.toISOString(),
+        ...(feedOnly ? { feedOnly: true } : {}),
         sharedWith: [],
       };
       const events: CareEventRow[] = [];
       // "Not sure" counts as due now, so the first reminder doesn't wait a full cycle.
       const wateredAt = wateredAgo === null ? new Date(now.getTime() - species.ideal.waterIntervalDays * DAY) : ago(wateredAgo);
-      events.push({ id: crypto.randomUUID(), plantId: id, type: "water", at: wateredAt.toISOString(), ...(wateredAgo === null ? { note: "Estimated when added" } : {}) });
+      if (!feedOnly) {
+        events.push({ id: crypto.randomUUID(), plantId: id, type: "water", at: wateredAt.toISOString(), ...(wateredAgo === null ? { note: "Estimated when added" } : {}) });
+      }
       if (fedAgo !== null) events.push({ id: crypto.randomUUID(), plantId: id, type: "fertilize", at: ago(fedAgo).toISOString() });
 
       const env = weather ? envForPlant(weather, locationType, place?.lat) : undefined;
       await addPlant(plant);
       for (const event of events) await logCareEvent(event);
-      await savePlant(rescheduleWater(plant, species, env, events));
+      if (!feedOnly) await savePlant(rescheduleWater(plant, species, env, events));
       if (photoFile) {
         const health = idResult?.isHealthy;
         const note = health ? (health.binary ? "Day one. Looking healthy." : "Day one. The photo check flagged a possible problem.") : "Day one.";
@@ -260,12 +272,33 @@ export default function AddPlant() {
             Search the plant library
             <input type="search" value={speciesSearch} onChange={(event) => setSpeciesSearch(event.target.value)} placeholder="Pothos, monstera, snake plant..." />
           </label>
-          <div className="species-options" role="listbox" aria-label="Plant type results">
-            {matches.map((entry) => <button key={entry.slug} type="button" className={entry.slug === speciesSlug ? "selected" : ""} onClick={() => setSpeciesSlug(entry.slug)} role="option" aria-selected={entry.slug === speciesSlug}>
-              <span aria-hidden>🌱</span><span><strong>{entry.commonNames[0]}</strong><small><em>{entry.scientificName}</em></small></span>{entry.slug === speciesSlug && <b aria-label="Selected">✓</b>}
-            </button>)}
-          </div>
-          {matches.length === 0 && <p className="muted">No matches yet. Try a simpler name.</p>}
+          <p className="muted" style={{ marginTop: "-.2rem" }}>
+            Search all {SPECIES.length} plants by common or scientific name. If yours is not there, add it as a custom plant.
+          </p>
+          {matches.length > 0 ? (
+            <div className="species-options" role="listbox" aria-label="Plant type results">
+              {matches.map((entry) => <button key={entry.slug} type="button" className={entry.slug === speciesSlug ? "selected" : ""} onClick={() => setSpeciesSlug(entry.slug)} role="option" aria-selected={entry.slug === speciesSlug}>
+                <span aria-hidden>🌱</span><span><strong>{entry.commonNames[0]}</strong><small><em>{entry.scientificName}</em></small></span>{entry.slug === speciesSlug && <b aria-label="Selected">✓</b>}
+              </button>)}
+            </div>
+          ) : (
+            <p className="muted">No match in the library yet. Add it as a custom plant below.</p>
+          )}
+          {customSlug && !exactLibraryMatch && (
+            <button
+              type="button"
+              className={speciesSlug === customSlug ? "custom-species-button selected" : "custom-species-button"}
+              onClick={() => setSpeciesSlug(customSlug)}
+              aria-pressed={speciesSlug === customSlug}
+            >
+              <span aria-hidden>🌱</span>
+              <span>
+                <strong>Use "{searchText}" as a custom plant</strong>
+                <small>Starts with a simple 7-day watering plan. You can still change the pot and care details.</small>
+              </span>
+              {speciesSlug === customSlug && <b aria-label="Selected">✓</b>}
+            </button>
+          )}
         </>}
 
         {step === 3 && <>
@@ -286,15 +319,26 @@ export default function AddPlant() {
             <label>Favourite spot <span className="optional">Optional</span><input value={spotName} onChange={(event) => setSpotName(event.target.value)} placeholder="Living room window" /></label>
           </div>
           <p className="muted">Pot sizes: a mug is about 8 cm, a standard nursery pot 12–15 cm, a big floor pot 30 cm or more.</p>
+          <label className="check">
+            <input type="checkbox" checked={feedOnly} onChange={(event) => setFeedOnly(event.target.checked)} />
+            Skip watering reminders (I water it automatically)
+          </label>
+          <p className="muted">We'll still track feeding and care for this plant. You can change this later in Edit plant.</p>
           <label>Notes <span className="optional">Optional</span><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="A gift from Grandma, by the sunny window..." rows={3} /></label>
         </>}
 
         {step === 4 && <>
-          <h2>When was {name || "it"} last {isGlassPot ? "given fresh water" : "watered"}?</h2>
-          <p className="muted">This sets the starting point, so the first reminder lands on the right day.</p>
-          <AgoPicker value={wateredAgo} onChange={setWateredAgo} name="watered" />
+          {feedOnly ? (
+            <p className="muted">Watering reminders are off for {name || "this plant"}. We'll only track feeding and care.</p>
+          ) : (
+            <>
+              <h2>When was {name || "it"} last {isGlassPot ? "given fresh water" : "watered"}?</h2>
+              <p className="muted">This sets the starting point, so the first reminder lands on the right day.</p>
+              <AgoPicker value={wateredAgo} onChange={setWateredAgo} name="watered" />
+            </>
+          )}
           {!isGlassPot && <>
-            <h2 style={{ marginTop: "1.25rem" }}>And last fertilised?</h2>
+            <h2 style={feedOnly ? undefined : { marginTop: "1.25rem" }}>And last fertilised?</h2>
             <p className="muted">Skip it if you've never fed it or don't remember.</p>
             <AgoPicker value={fedAgo} onChange={setFedAgo} name="fed" neverLabel="Never / not sure" />
           </>}

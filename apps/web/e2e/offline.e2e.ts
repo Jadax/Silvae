@@ -56,3 +56,32 @@ test("adds a plant, marks it still moist, and keeps it after an offline reload",
   await expect(plantCard).toBeVisible();
   await expect(plantCard).toContainText("Checked today, still damp");
 });
+
+test("adds a custom plant with watering reminders off and tracks feeding only", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/onboard$/);
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByRole("button", { name: /Add my first plant/ }).click();
+
+  await page.getByLabel("What do you call it?").fill("Mystery fern");
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByLabel("Search the plant library").fill("Variegated mystery fern");
+  await page.getByRole("button", { name: /Use "Variegated mystery fern" as a custom plant/ }).click();
+  await page.getByRole("button", { name: /Continue/ }).click();
+
+  await page.getByLabel("Skip watering reminders (I water it automatically)").check();
+  await page.getByRole("button", { name: /Continue/ }).click();
+
+  await expect(page.getByRole("heading", { name: /When was Mystery fern last watered/ })).toHaveCount(0);
+  await page.getByRole("radiogroup", { name: "When it was last fed" }).getByRole("radio", { name: "Never / not sure", exact: true }).click();
+  await page.getByRole("button", { name: /Create care plan/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Mystery fern", level: 1 })).toBeVisible();
+  await expect(page.getByText("Feeding only").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^💧 Water/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /fertilize/i })).toBeVisible();
+
+  await page.getByRole("link", { name: "My garden" }).first().click();
+  await expect(page.locator(".plant-card", { hasText: "Mystery fern" })).toContainText("Feeding only");
+});

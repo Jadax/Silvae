@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type { CareEvent, Plant } from "@silvae/core";
 
-export type PlantRow = Plant & { nextWaterAt?: string; careLevel?: number; rev?: string };
+export type PlantRow = Plant & { nextWaterAt?: string; careLevel?: number; rev?: string; feedOnly?: boolean };
 export type CareEventRow = CareEvent;
 
 export type JournalComment = { id: string; at: string; text: string };

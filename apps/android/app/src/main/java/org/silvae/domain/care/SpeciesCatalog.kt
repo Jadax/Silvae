@@ -23,7 +23,33 @@ class SpeciesCatalog @Inject constructor(@ApplicationContext private val context
         cache ?: load().also { cache = it }
     }
 
-    suspend fun bySlug(slug: String): Species? = all().find { it.slug == slug }
+    suspend fun bySlug(slug: String): Species? = all().find { it.slug == slug } ?: customSpecies(slug)
+
+    /** Custom plants added on the web use a `custom-<encoded name>` slug and a simple 7-day plan. */
+    private fun customSpecies(slug: String): Species? {
+        if (!slug.startsWith("custom-")) return null
+        val raw = slug.removePrefix("custom-")
+        val name = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return Species(
+            slug = slug,
+            commonNames = listOf(name),
+            scientificName = "Custom plant",
+            family = "Custom",
+            toxicity = SpeciesToxicity(pets = false),
+            ideal = SpeciesIdeal(
+                luxMin = 500.0, luxIdeal = 2500.0, luxMax = 20000.0,
+                tempMinC = 15.0, tempMaxC = 30.0,
+                humidityMin = 40.0, humidityMax = 70.0,
+                phMin = 5.5, phMax = 7.0,
+                npk = Npk(3.0, 1.0, 2.0),
+                waterIntervalDays = 7.0, waterAmountMl = 500.0,
+                fertIntervalDays = 14.0, mistIntervalDays = 7.0,
+                repotIntervalMonths = 18.0, rotateIntervalDays = 30.0,
+            ),
+            tolerance = SpeciesTolerance(drought = "MED", shade = "MED", cold = "LOW"),
+            growth = SpeciesGrowth(rate = "MEDIUM", maxHeightCm = 100.0),
+        )
+    }
 
     suspend fun search(query: String, limit: Int = 30): List<Species> {
         val q = query.trim().lowercase()

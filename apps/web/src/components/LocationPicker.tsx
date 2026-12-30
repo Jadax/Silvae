@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSaveSettings } from "../lib/settings";
 import { detectLocation, reverseGeocode, searchPlaces, type Place } from "../lib/location";
 
@@ -19,8 +19,33 @@ export default function LocationPicker({
   const [manualLon, setManualLon] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
+  // Autocomplete as you type so picking a city takes one tap, not two steps.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+    let cancelled = false;
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      void searchPlaces(q).then((places) => {
+        if (cancelled) return;
+        setResults(places);
+        setSearching(false);
+      });
+    }, 280);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
   async function setPlace(place: Place) {
     await save.mutateAsync({ location: { lat: place.lat, lon: place.lon, label: place.label } });
+    setResults([]);
+    setMessage(null);
     onLocationSet?.(place);
   }
 
@@ -72,7 +97,8 @@ export default function LocationPicker({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="London, Austin, Pune…"
+            placeholder="Start typing a city, like London, Austin, Pune..."
+            aria-label="Search for a city"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -85,6 +111,7 @@ export default function LocationPicker({
           </button>
         </div>
       </label>
+      {searching && results.length === 0 && <p className="muted">Looking for places...</p>}
       {results.length > 0 && (
         <ul className="place-results" aria-label="Search results">
           {results.map((r) => (

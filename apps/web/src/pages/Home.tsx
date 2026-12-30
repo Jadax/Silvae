@@ -15,7 +15,7 @@ function waterStatus(plant: PlantRow, action: NextAction = "water") {
 
 export function PlantCard({ plant, careNote, nextAction = "water" }: { plant: PlantRow; careNote?: string; nextAction?: NextAction }) {
   const species = speciesBySlug(plant.speciesSlug);
-  const status = waterStatus(plant, nextAction);
+  const status = plant.feedOnly ? { label: "Feeding only", tone: "neutral" as const, days: undefined } : waterStatus(plant, nextAction);
   const { data: settings } = useSettings();
   const hasPets = Boolean(settings?.pets.cat || settings?.pets.dog);
   const risky = hasPets && species?.toxicity.pets;
@@ -102,8 +102,8 @@ export default function Home() {
   });
 
   const sorted = [...plants].sort((a, b) => (a.nextWaterAt ?? "9999").localeCompare(b.nextWaterAt ?? "9999"));
-  const due = sorted.filter((plant) => (waterStatus(plant).days ?? 1) <= 0);
-  const tomorrow = sorted.filter((plant) => waterStatus(plant).days === 1);
+  const due = sorted.filter((plant) => !plant.feedOnly && (waterStatus(plant).days ?? 1) <= 0);
+  const tomorrow = sorted.filter((plant) => !plant.feedOnly && waterStatus(plant).days === 1);
   const overdueCount = due.length;
   const feedDue = sorted.filter((plant) => {
     const fed = latest?.fertilize[plant.id];

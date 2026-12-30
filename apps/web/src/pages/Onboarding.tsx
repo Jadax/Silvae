@@ -35,7 +35,7 @@ export default function Onboarding() {
             <span className="eyebrow">Welcome to Silvae</span>
             <h2>Where do your plants live?</h2>
             <p className="muted">Your location powers season-aware advice, real weather, and outdoor warnings. Everything stays on your device.</p>
-            <LocationPicker onLocationSet={(p) => setLocationMessage(`You're in ${p.label}.`)} />
+            <LocationPicker onLocationSet={(p) => setLocationMessage(`Location saved: ${p.label}.`)} />
           </>
         )}
 
@@ -69,7 +69,7 @@ export default function Onboarding() {
           </>
         )}
 
-        {locationMessage && <p className="form-error" role="status">{locationMessage}</p>}
+        {step === 0 && locationMessage && <p className="form-success" role="status">{locationMessage}</p>}
         <div className="onboard-actions">
           {step > 0 && <button className="btn secondary" type="button" onClick={() => setStep((current) => current - 1)}>Back</button>}
           {step < 2 && <button className="btn" type="button" onClick={() => setStep((current) => current + 1)}>Continue <span aria-hidden>{'→'}</span></button>}

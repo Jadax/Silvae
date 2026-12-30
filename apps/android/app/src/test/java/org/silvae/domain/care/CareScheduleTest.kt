@@ -71,7 +71,8 @@ class CareScheduleTest {
     @Test
     fun `waterStatusLabel buckets days correctly`() {
         assertEquals(WaterTone.Neutral, waterStatusLabel(null).tone)
-        assertEquals("Water today", waterStatusLabel(Instant.now().minusSeconds(3600)).label)
-        assertEquals(WaterTone.Due, waterStatusLabel(Instant.now().minusSeconds(3600)).tone)
+        val midday = java.time.LocalDate.now().atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant()
+        assertEquals("Water today", waterStatusLabel(midday).label)
+        assertEquals(WaterTone.Due, waterStatusLabel(midday).tone)
     }
 }
