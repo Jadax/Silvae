@@ -5,7 +5,7 @@ Updated: 30 December 2026 (release 0.6.2)
 ## Current position
 
 Silvae is live on the web at **https://silvae.vercel.app** (auto-deploys from `main`)
-and on Google Play as `org.silvae` (0.6.1 live; 0.6.2 ready: "Still moist" logs a soil
+and on Google Play as `org.silvae` (0.6.1 live; 0.6.2 in review on Play (versionCode 13, tag v0.6.2): "Still moist" logs a soil
 check and reminds tomorrow, "Watered today" and "Checked today, still damp" on garden
 cards, Android parity and "Why this schedule?"). The web PWA, the native Android app, the shared care engine and the
 Vercel API functions all build and pass their tests. Releases are automated:
