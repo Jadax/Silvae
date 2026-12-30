@@ -65,6 +65,16 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
   Current prices stay for launch to win first users and reviews. Test R79/R399/R899 later once installs are flowing.
 - **Launch ROI playbook shared**: `marketing/launch-roi-playbook-2026-12-30.md`.
 
+## 0.6.2 from tester feedback (30 Dec)
+
+| Change | Status |
+|---|---|
+| Still moist logs a soil check (`moist_check`) and moves only that plant's reminder to tomorrow; no fake watering | Fixed in 0.6.2 (commit `2b34aee`), tests added |
+| Garden cards show "Watered today" or "Checked today, still damp" (and "Refreshed today" for glass pots) | Web and Android |
+| Android gets Still moist on due plants and the plant screen, plus a "Why this schedule?" card (pot, soil, light, weather) | Added with parity tests |
+| Tester replies closed | `Documents/Astraiva/hq/tester-reports` reports 91f9e90e, e934e0fc; feedback log row added; private issue #9 closed; thanked the tester in Reddit chat |
+| Content idea from the feedback | Short: two pots of the same Monstera, one terracotta and one plastic, showing the watering date change. Titles added to `marketing/launch-kit.md`. |
+
 ## Still to do (needs accounts or a real phone)
 
 - Post the launch kit copy to r/AndroidApps, r/SideProject and LinkedIn in the next 7 days (copy in

@@ -176,6 +176,8 @@ Next titles:
 - "This plant app checks the weather before it reminds you"
 - "Plant Doctor: identify a plant and a sick leaf from one photo"
 - "Free plant care with no ads: Silvae in 30 seconds"
+- "Same plant, two pots: terracotta vs plastic (watch the watering date change)"
+- "Still damp? Tap Still moist and we'll check again tomorrow"
 
 Description (paste with the Play link first):
 
