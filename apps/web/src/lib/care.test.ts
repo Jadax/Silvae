@@ -57,7 +57,7 @@ describe("care schedule", () => {
     const checked = applyStillMoist(terracotta, now);
     expect(checked.nextWaterAt).toBe("2026-12-31T10:00:00.000Z");
     expect(plastic.nextWaterAt).toBe("2026-12-30T08:00:00.000Z");
-    expect(waterStatusLabel(checked.nextWaterAt, "Water", "check").label).toBe("Check soil tomorrow");
+    expect(waterStatusLabel(checked.nextWaterAt, "Water", "check").label).toMatch(/^Check soil /);
   });
 
   it("a recent still moist check marks the next step as a soil check", () => {

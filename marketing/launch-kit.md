@@ -171,8 +171,9 @@ Published 30 Dec 2026: "Water the right plant on the right day #shorts"
 https://youtube.com/shorts/be0XpC5yNSY (26 s, from the real 0.6.1 screens).
 
 Published 30 Dec 2026 (evening): "Terracotta vs plastic: which pot would you check tomorrow? #shorts"
-https://youtube.com/shorts/yP6KYATJvOE (28 s, real 0.6.2 web screens, built by
-`scripts/make_two_pots_short.py`). Posted under the Silvae post on Anoncracy too.
+https://youtube.com/shorts/NM2T1bPWyak (28 s, real screens, terracotta first and plastic second the
+whole way through, card says "Check soil tomorrow"). Re-cut 31 Dec after tester feedback; old Short
+yP6KYATJvOE is private. Posted under the Silvae post on Anoncracy.
 
 Next titles:
 

@@ -68,6 +68,8 @@ BG = make_background()
 LOGO = Image.open(LOGO_PATH).convert("RGBA")
 SCREEN_HOME = Image.open(RAW / "01_home_due.png").convert("RGB")
 CARDS = Image.open(RAW / "02_cards.png").convert("RGB")
+CARD_TERRACOTTA = Image.open(RAW / "02_card_terracotta.png").convert("RGB")
+CARD_PLASTIC = Image.open(RAW / "02_card_plastic.png").convert("RGB")
 WHY_T = Image.open(RAW / "03_why_terracotta.png").convert("RGB")
 WHY_P = Image.open(RAW / "04_why_plastic.png").convert("RGB")
 
@@ -173,16 +175,19 @@ def scene_c(local: float, dur: float) -> Image.Image:
     k = local / dur
     img = BG.copy()
     caption_top(img, "AFTER ONE TAP EACH", "Which pot would you check tomorrow?", h_size=58)
-    w = 760
-    h = round(CARDS.height * w / CARDS.width)
-    x = (W - w) // 2
-    y = 300
-    # gentle slow push in on the two cards
-    zoom = 1.0 + 0.025 * k
+    # Keep the same order as the home screen and the reveal: terracotta first, plastic second.
+    w = 720
+    zoom = 1.0 + 0.02 * k
     cw = int(w * zoom)
-    ch = int(h * zoom)
-    paste_rounded(img, CARDS, (W - cw) // 2, y - (ch - h) // 2, cw, radius=30)
-    caption_bottom(img, "Watered today on one.", "Checked today, still damp on the other.")
+    h_t = round(CARD_TERRACOTTA.height * cw / CARD_TERRACOTTA.width)
+    h_p = round(CARD_PLASTIC.height * cw / CARD_PLASTIC.width)
+    x = (W - cw) // 2
+    y_t = 278 - (h_t - round(CARD_TERRACOTTA.height * w / CARD_TERRACOTTA.width)) // 2
+    gap = 26
+    y_p = y_t + h_t + gap
+    paste_rounded(img, CARD_TERRACOTTA, x, y_t, cw, radius=30)
+    paste_rounded(img, CARD_PLASTIC, x, y_p, cw, radius=30)
+    caption_bottom(img, "Terracotta: Watered today.", "Plastic: Checked today, still damp.")
     return img
 
 
@@ -202,7 +207,7 @@ def scene_d(local: float, dur: float) -> Image.Image:
     paste_rounded(img, WHY_P, x, y2, cw, radius=26)
     if local >= 3.8:
         ay = y2 + h_p + 76
-        draw_pill(d, "Check the terracotta pot tomorrow", W // 2, ay, (22, 44, 30), AMBER, size=40, pad_x=34, pad_y=16)
+        draw_pill(d, "Check the terracotta soil tomorrow", W // 2, ay, (22, 44, 30), AMBER, size=40, pad_x=34, pad_y=16)
         draw_fit(d, "It dries faster, so it needs a check sooner.", W // 2, ay + 68, FONT_REG, 34, MUTED, max_width=1000)
     caption_bottom(img, "Terracotta wicks water away: -15%.", "Starts on the same finger check for both.")
     return img
@@ -214,7 +219,7 @@ def scene_e(local: float, dur: float) -> Image.Image:
     paste_logo(img, W // 2, 390, 200)
     draw_fit(d, "Silvae", W // 2, 580, FONT_BOLD, 104, WHITE, max_width=900)
     draw_fit(d, "Still damp? Tap Still moist.", W // 2, 700, FONT_SEMI, 52, GREEN_LIGHT, max_width=960)
-    draw_fit(d, "It logs the check and asks again tomorrow.", W // 2, 780, FONT_REG, 40, WHITE, max_width=960)
+    draw_fit(d, "It logs the check, then says check soil tomorrow.", W // 2, 780, FONT_REG, 40, WHITE, max_width=960)
     d.line([(W // 2 - 280, 860), (W // 2 + 280, 860)], fill=(50, 88, 66), width=2)
     draw_pill(d, "Free on Google Play and web", W // 2, 960, (26, 36, 24), AMBER, size=42, pad_x=38, pad_y=18)
     draw_fit(d, "play.google.com/store/apps/details?id=org.silvae", W // 2, 1070, FONT_REG, 30, MUTED, max_width=1000)
