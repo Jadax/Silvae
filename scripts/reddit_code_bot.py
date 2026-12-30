@@ -148,13 +148,29 @@ _BOT_NAMES = {
     "[deleted]",
     "remindmebot",
 }
+_NO_CODE = re.compile(
+    r"\bno\s+(plus|pro|promo|test)?\s*codes?\b|\b(no thanks|no thank you|not interested|"
+    r"don'?t need|do not need|no need)\b",
+    re.I,
+)
+# The Reddit account is shared with other Astraiva apps, so chat DMs only count as Silvae
+# requests when they mention plants or Silvae. Comments on our Silvae posts do not need this.
+_SILVAE_CONTEXT = re.compile(
+    r"\b(silvae|plant|plants|leaf|leaves|watering|water|soil|pot|pots|garden|gardening|"
+    r"photo\s*id|plant\s*id|identify|identification|doctor|grow|growing|houseplant|houseplants)\b",
+    re.I,
+)
 
 
-def is_code_request(text: str) -> bool:
+def is_code_request(text: str, need_context: bool = False) -> bool:
     """True when a message reads like someone asking for a Silvae Plus code."""
     if not text:
         return False
     t = text.strip()[:800]
+    if _NO_CODE.search(t):
+        return False
+    if need_context and not _SILVAE_CONTEXT.search(t):
+        return False
     if len(t) > 600 and not _CODE_WORDS.search(t[:600]):
         return False
     if _CODE_WORDS.search(t):
@@ -686,7 +702,7 @@ def collect_requests(
         if not text:
             ignored.append(("chat", key, username))
             continue
-        if is_code_request(text):
+        if is_code_request(text, need_context=True):
             found.append(
                 Request(
                     kind="invite" if membership == "invite" else "chat",
