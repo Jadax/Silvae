@@ -25,11 +25,28 @@ class SpeciesCatalog @Inject constructor(@ApplicationContext private val context
 
     suspend fun bySlug(slug: String): Species? = all().find { it.slug == slug } ?: customSpecies(slug)
 
-    /** Custom plants added on the web use a `custom-<encoded name>` slug and a simple 7-day plan. */
+    /**
+     * Custom plants added on the web use a `custom-w<water>-f<feed>-<g|s|h>-<encoded name>` slug.
+     * Older custom slugs without the schedule still work with 7-day watering and 14-day feeding.
+     */
     private fun customSpecies(slug: String): Species? {
         if (!slug.startsWith("custom-")) return null
-        val raw = slug.removePrefix("custom-")
-        val name = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        var namePart = slug.removePrefix("custom-")
+        var waterDays = 7.0
+        var feedDays = 14.0
+        var npk = Npk(3.0, 1.0, 2.0)
+        val match = Regex("""^custom-w(\d{1,2})-f(\d{1,3})-([gsh])-(.+)$""").matchEntire(slug)
+        if (match != null) {
+            waterDays = match.groupValues[1].toDoubleOrNull()?.coerceIn(1.0, 60.0) ?: 7.0
+            feedDays = match.groupValues[2].toDoubleOrNull()?.coerceIn(1.0, 120.0) ?: 14.0
+            npk = when (match.groupValues[3]) {
+                "s" -> Npk(6.0, 3.0, 3.0)
+                "h" -> Npk(10.0, 6.0, 4.0)
+                else -> Npk(3.0, 1.0, 2.0)
+            }
+            namePart = match.groupValues[4]
+        }
+        val name = runCatching { java.net.URLDecoder.decode(namePart, "UTF-8") }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return Species(
             slug = slug,
             commonNames = listOf(name),
@@ -41,9 +58,9 @@ class SpeciesCatalog @Inject constructor(@ApplicationContext private val context
                 tempMinC = 15.0, tempMaxC = 30.0,
                 humidityMin = 40.0, humidityMax = 70.0,
                 phMin = 5.5, phMax = 7.0,
-                npk = Npk(3.0, 1.0, 2.0),
-                waterIntervalDays = 7.0, waterAmountMl = 500.0,
-                fertIntervalDays = 14.0, mistIntervalDays = 7.0,
+                npk = npk,
+                waterIntervalDays = waterDays, waterAmountMl = 500.0,
+                fertIntervalDays = feedDays, mistIntervalDays = 7.0,
                 repotIntervalMonths = 18.0, rotateIntervalDays = 30.0,
             ),
             tolerance = SpeciesTolerance(drought = "MED", shade = "MED", cold = "LOW"),

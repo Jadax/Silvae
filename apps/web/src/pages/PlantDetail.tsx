@@ -14,7 +14,13 @@ import {
 } from "../lib/photos";
 import BeforeAfter from "../components/BeforeAfter";
 import PhotoGallery from "../components/PhotoGallery";
-import { speciesBySlug } from "../lib/seed";
+import {
+  customSpeciesSlug,
+  DEFAULT_CUSTOM_OPTIONS,
+  parseCustomSpeciesSlug,
+  speciesBySlug,
+  type CustomFeedStrength,
+} from "../lib/seed";
 import {
   DAY,
   MODIFIER_LABELS,
@@ -67,10 +73,10 @@ export default function PlantDetail() {
   const refreshJournal = () => void queryClient.invalidateQueries({ queryKey: ["photos", id] });
 
   /** Re-count the watering schedule from the (just changed) care history. */
-  async function reschedule(current: PlantRow) {
+  async function reschedule(current: PlantRow, currentSpecies = species) {
     if (current.feedOnly) return;
     const history = await careHistory(current.id, 60);
-    await savePlant(rescheduleWater(current, species, env, history));
+    await savePlant(rescheduleWater(current, currentSpecies, env, history));
   }
 
   const logEvent = useMutation({
@@ -99,7 +105,7 @@ export default function PlantDetail() {
     mutationFn: async (next: PlantRow) => {
       const clean = next.feedOnly ? { ...next, nextWaterAt: undefined } : next;
       await savePlant(clean);
-      if (!clean.feedOnly) await reschedule(clean);
+      if (!clean.feedOnly) await reschedule(clean, speciesBySlug(clean.speciesSlug));
     },
     onSuccess: () => {
       refresh();
@@ -424,6 +430,10 @@ function EditPlantCard({ plant, saving, error, onSave }: { plant: PlantRow; savi
   const [soilType, setSoilType] = useState(plant.soilType);
   const [potSizeCm, setPotSizeCm] = useState(String(plant.potSizeCm ?? ""));
   const [notes, setNotes] = useState(plant.notes ?? "");
+  const custom = parseCustomSpeciesSlug(plant.speciesSlug);
+  const [customWaterDays, setCustomWaterDays] = useState(custom?.options.waterDays ?? DEFAULT_CUSTOM_OPTIONS.waterDays);
+  const [customFeedDays, setCustomFeedDays] = useState(custom?.options.feedDays ?? DEFAULT_CUSTOM_OPTIONS.feedDays);
+  const [customFeedStrength, setCustomFeedStrength] = useState<CustomFeedStrength>(custom?.options.feedStrength ?? DEFAULT_CUSTOM_OPTIONS.feedStrength);
   const [feedOnly, setFeedOnly] = useState(plant.feedOnly === true);
   const [photo, setPhoto] = useState<File>();
   const isGlassPot = potType === "glass";
@@ -440,13 +450,41 @@ function EditPlantCard({ plant, saving, error, onSave }: { plant: PlantRow; savi
         <label>Pot size (cm across the top)<input type="number" min="1" value={potSizeCm} onChange={(event) => setPotSizeCm(event.target.value)} /></label>
         <label>Plant photo<input type="file" accept="image/*" onChange={(event) => setPhoto(event.target.files?.[0])} /></label>
       </div>
+      {custom && (
+        <div className="custom-care-panel" style={{ marginTop: ".85rem" }}>
+          <strong>Usual care for {custom.name}</strong>
+          <p className="muted">We still adjust these for the pot, soil, weather and season.</p>
+          <div className="form-grid">
+            <label>Water every (days)<input type="number" min={1} max={60} value={customWaterDays} onChange={(event) => setCustomWaterDays(Number(event.target.value) || DEFAULT_CUSTOM_OPTIONS.waterDays)} /></label>
+            <label>Feed every (days)<input type="number" min={1} max={120} value={customFeedDays} onChange={(event) => setCustomFeedDays(Number(event.target.value) || DEFAULT_CUSTOM_OPTIONS.feedDays)} /></label>
+            <label>
+              Feeding strength
+              <select value={customFeedStrength} onChange={(event) => setCustomFeedStrength(event.target.value as CustomFeedStrength)}>
+                <option value="gentle">Gentle (light feeders, like most houseplants)</option>
+                <option value="standard">Standard (regular growing plants)</option>
+                <option value="hungry">Hungry (heavy feeders)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
       <label className="check">
         <input type="checkbox" checked={feedOnly} onChange={(event) => setFeedOnly(event.target.checked)} />
         Skip watering reminders (I water it automatically)
       </label>
       <label>Notes<textarea value={notes} rows={3} onChange={(event) => setNotes(event.target.value)} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="btn" disabled={saving || !name.trim()} onClick={() => void onSave({ name: name.trim(), spotName: spotName.trim() || undefined, locationType, potType, soilType: isGlassPot ? "well-draining" : soilType, potSizeCm: Number(potSizeCm) || undefined, notes: notes.trim() || undefined, feedOnly: feedOnly || undefined }, photo)}>Save changes</button>
+      <button className="btn" disabled={saving || !name.trim()} onClick={() => void onSave({
+        name: name.trim(),
+        spotName: spotName.trim() || undefined,
+        locationType,
+        potType,
+        soilType: isGlassPot ? "well-draining" : soilType,
+        potSizeCm: Number(potSizeCm) || undefined,
+        notes: notes.trim() || undefined,
+        feedOnly: feedOnly || undefined,
+        ...(custom ? { speciesSlug: customSpeciesSlug(custom.name, { waterDays: customWaterDays, feedDays: customFeedDays, feedStrength: customFeedStrength }) } : {}),
+      }, photo)}>Save changes</button>
     </section>
   );
 }

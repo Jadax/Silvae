@@ -170,10 +170,11 @@ See `scripts/make_demo_video_silvae.py` for the generator (output in `marketing/
 Published 30 Dec 2026: "Water the right plant on the right day #shorts"
 https://youtube.com/shorts/be0XpC5yNSY (26 s, from the real 0.6.1 screens).
 
-Published 30 Dec 2026 (evening): "Terracotta vs plastic: which pot would you check tomorrow? #shorts"
-https://youtube.com/shorts/NM2T1bPWyak (28 s, real screens, terracotta first and plastic second the
-whole way through, card says "Check soil tomorrow"). Re-cut 31 Dec after tester feedback; old Short
-yP6KYATJvOE is private. Posted under the Silvae post on Anoncracy.
+Published 31 Dec 2026: "Terracotta vs plastic: which pot would you check tomorrow? #shorts"
+https://youtube.com/shorts/2iWwv-58RTQ (28 s, real screens, terracotta first and plastic second the
+whole way through, card says "Check soil tomorrow", reveal says check the plastic pot tomorrow and
+why). Earlier cuts: yP6KYATJvOE is unlisted for comparison, NM2T1bPWyak is private. Posted under
+the Silvae post on Anoncracy. Built by `scripts/make_two_pots_short.py`.
 
 Next titles:
 

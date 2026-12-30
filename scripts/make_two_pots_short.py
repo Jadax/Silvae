@@ -207,8 +207,8 @@ def scene_d(local: float, dur: float) -> Image.Image:
     paste_rounded(img, WHY_P, x, y2, cw, radius=26)
     if local >= 3.8:
         ay = y2 + h_p + 76
-        draw_pill(d, "Check the terracotta soil tomorrow", W // 2, ay, (22, 44, 30), AMBER, size=40, pad_x=34, pad_y=16)
-        draw_fit(d, "It dries faster, so it needs a check sooner.", W // 2, ay + 68, FONT_REG, 34, MUTED, max_width=1000)
+        draw_pill(d, "Check the plastic pot tomorrow", W // 2, ay, (16, 46, 30), GREEN_LIGHT, size=40, pad_x=34, pad_y=16)
+        draw_fit(d, "It is still damp today. Terracotta dries faster, but it was watered today.", W // 2, ay + 68, FONT_REG, 34, MUTED, max_width=1000)
     caption_bottom(img, "Terracotta wicks water away: -15%.", "Starts on the same finger check for both.")
     return img
 

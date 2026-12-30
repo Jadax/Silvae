@@ -6,7 +6,7 @@ import { addPlant, logCareEvent, savePlant } from "../lib/repo";
 import { prepareAvatar, saveJournalPhoto } from "../lib/photos";
 import { describeIdentifyError, type IdentifyResponse } from "../lib/api";
 import { identifyFromFile, pestFromDisease, type MatchedSpecies } from "../lib/identify";
-import { customSpeciesSlug, speciesBySlug, SPECIES } from "../lib/seed";
+import { customSpeciesSlug, DEFAULT_CUSTOM_OPTIONS, speciesBySlug, SPECIES, type CustomFeedStrength } from "../lib/seed";
 import { usePlace, useSaveSettings } from "../lib/settings";
 import { useWeather } from "../hooks/useWeather";
 import { DAY, envForPlant, potLabel, rescheduleWater } from "../lib/care";
@@ -45,6 +45,9 @@ export default function AddPlant() {
   const [potSizeCm, setPotSizeCm] = useState("15");
   const [notes, setNotes] = useState("");
   const [feedOnly, setFeedOnly] = useState(false);
+  const [customWaterDays, setCustomWaterDays] = useState(DEFAULT_CUSTOM_OPTIONS.waterDays);
+  const [customFeedDays, setCustomFeedDays] = useState(DEFAULT_CUSTOM_OPTIONS.feedDays);
+  const [customFeedStrength, setCustomFeedStrength] = useState<CustomFeedStrength>(DEFAULT_CUSTOM_OPTIONS.feedStrength);
   const [wateredAgo, setWateredAgo] = useState<number | null>(0);
   const [fedAgo, setFedAgo] = useState<number | null>(null);
   const [photoFile, setPhotoFile] = useState<File | undefined>();
@@ -67,7 +70,22 @@ export default function AddPlant() {
       entry.commonNames.some((common: string) => common.toLowerCase().includes(query)),
     ).slice(0, 24);
   }, [speciesSearch]);
-  const customSlug = searchText.length >= 2 ? customSpeciesSlug(searchText) : "";
+  const customSlug = searchText.length >= 2
+    ? customSpeciesSlug(searchText, { waterDays: customWaterDays, feedDays: customFeedDays, feedStrength: customFeedStrength })
+    : "";
+  const isCustomSelected = speciesSlug.startsWith("custom-");
+
+  function updateCustomOptions(next: Partial<{ waterDays: number; feedDays: number; feedStrength: CustomFeedStrength }>) {
+    const merged = {
+      waterDays: next.waterDays ?? customWaterDays,
+      feedDays: next.feedDays ?? customFeedDays,
+      feedStrength: next.feedStrength ?? customFeedStrength,
+    };
+    if (next.waterDays !== undefined) setCustomWaterDays(next.waterDays);
+    if (next.feedDays !== undefined) setCustomFeedDays(next.feedDays);
+    if (next.feedStrength !== undefined) setCustomFeedStrength(next.feedStrength);
+    if (isCustomSelected && searchText.length >= 2) setSpeciesSlug(customSpeciesSlug(searchText, merged));
+  }
   const exactLibraryMatch = Boolean(
     searchText && SPECIES.some((entry) =>
       entry.commonNames.some((common) => common.toLowerCase() === searchText.toLowerCase()) ||
@@ -270,7 +288,15 @@ export default function AddPlant() {
           </div>
           <label>
             Search the plant library
-            <input type="search" value={speciesSearch} onChange={(event) => setSpeciesSearch(event.target.value)} placeholder="Pothos, monstera, snake plant..." />
+            <input
+              type="search"
+              value={speciesSearch}
+              onChange={(event) => {
+                setSpeciesSearch(event.target.value);
+                if (speciesSlug.startsWith("custom-")) setSpeciesSlug("");
+              }}
+              placeholder="Pothos, monstera, snake plant..."
+            />
           </label>
           <p className="muted" style={{ marginTop: "-.2rem" }}>
             Search all {SPECIES.length} plants by common or scientific name. If yours is not there, add it as a custom plant.
@@ -294,10 +320,51 @@ export default function AddPlant() {
               <span aria-hidden>🌱</span>
               <span>
                 <strong>Use "{searchText}" as a custom plant</strong>
-                <small>Starts with a simple 7-day watering plan. You can still change the pot and care details.</small>
+                <small>You can set its usual watering and feeding days next. Pot, soil, weather and season still adjust from there.</small>
               </span>
               {speciesSlug === customSlug && <b aria-label="Selected">✓</b>}
             </button>
+          )}
+          {isCustomSelected && (
+            <div className="custom-care-panel">
+              <strong>Usual care for {searchText}</strong>
+              <p className="muted">These are your starting days. We still adjust them for the pot, soil, weather and season.</p>
+              <div className="form-grid">
+                <label>
+                  Water every (days)
+                  <input
+                    type="number"
+                    min={1}
+                    max={60}
+                    inputMode="numeric"
+                    value={customWaterDays}
+                    onChange={(event) => updateCustomOptions({ waterDays: Number(event.target.value) || DEFAULT_CUSTOM_OPTIONS.waterDays })}
+                  />
+                </label>
+                <label>
+                  Feed every (days)
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    inputMode="numeric"
+                    value={customFeedDays}
+                    onChange={(event) => updateCustomOptions({ feedDays: Number(event.target.value) || DEFAULT_CUSTOM_OPTIONS.feedDays })}
+                  />
+                </label>
+                <label>
+                  Feeding strength
+                  <select
+                    value={customFeedStrength}
+                    onChange={(event) => updateCustomOptions({ feedStrength: event.target.value as CustomFeedStrength })}
+                  >
+                    <option value="gentle">Gentle (light feeders, like most houseplants)</option>
+                    <option value="standard">Standard (regular growing plants)</option>
+                    <option value="hungry">Hungry (heavy feeders)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
           )}
         </>}
 
