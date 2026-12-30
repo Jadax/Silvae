@@ -55,7 +55,8 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
 
 - Removed ACCESS_FINE_LOCATION. Android now requests coarse (city-level) location only, which
   clears the Play Console "Location permissions" task (minimum scope policy) and is all the
-  weather lookup needs. New bundles no longer trip the declaration requirement.
+  weather lookup needs. New bundles no longer trip the declaration requirement. App content now
+  shows "You've caught up with everything" after the 0.6.1 bundle was added to the release.
 - Remote plant deletion now cleans up local care events and journal files on the other device.
 - Silvae Plus screen explains when Google Play is not available on the device.
 - PlusRules unit tests (5) added; lint is 0 errors, 30 warnings (dependency advisories and KTX

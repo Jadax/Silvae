@@ -7,7 +7,7 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 | Change | Status |
 |---|---|
 | 0.6.1 (versionCode 12): coarse location only, remote plant cascade delete, Plus Store-unavailable message, PlusRules tests | Built and QA-tested; tag `v0.6.1` pushed (see docs/QA_REPORT_0.6.1.md) |
-| Play Console Location permissions declaration for the 0.6.0 bundle | Resolved by removing ACCESS_FINE_LOCATION in 0.6.1 and shipping it; new bundles no longer request precise location |
+| Play Console Location permissions declaration for the 0.6.0 bundle | Cleared: after removing ACCESS_FINE_LOCATION in 0.6.1 and adding the 0.6.1 bundle to the production release, App content shows "You've caught up with everything" (no tasks need attention); new bundles no longer request precise location |
 | Play Store listing screenshots | 6 new framed 1080x1920 screenshots generated from real 0.6.1 screens (`apps/android/store-assets/marketing-v0.6.1/`) and uploaded |
 
 ## Website (astraiva.app)
