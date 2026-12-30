@@ -1,4 +1,4 @@
-# Silvae marketing actions - 30 December 2026
+﻿# Silvae marketing actions - 30 December 2026
 
 No em dashes in copy. No paid promotion, no upvote services, no review incentives.
 
@@ -83,6 +83,7 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 | ASO audit + review mining | `marketing/aso-audit-2026-12-30.md` (appeeky/aso-skills checklist, about 50/100, ready text changes for title, short and full description) and `marketing/review-mining-2026-12-30.md` (google-play-scraper, 1 to 3 star reviews of 5 plant apps: price/trial 39 to 56%, watering 6 to 21%, sync/offline gap). Play Console was on the wrong Google account, so listing text changes are not published yet. |
 | GitHub topics | Silvae repo topics updated: added indoor-plants, offline-first, plant-watering and kept android, firebase, gardening, houseplants, jetpack-compose, kotlin, mobile-app, plant-care, plant-identifier, pwa, react, typescript. |
 | Tests from GitHub testing list | Android: Robolectric Compose UI tests added (issue #14, 6 new tests, 36 total, debug APK builds). Web: Playwright offline smoke test and Lighthouse PWA check added (issues #16, #17), PNG 192/512 and maskable icons added, AddPlant now invalidates so new plants show on Home, build with no Firebase config is true local-only. CI has a new web-pwa job. |
+| First IndieAppCircle feedback (30 Dec late) | Tester liked the plan and Why this schedule for a Monstera in a 15 cm plastic pot in Sao Paulo (water in 2 days, about 180 ml). Two confusions: the web asked for an account although the listing said no sign in needed, and Still moist moved watering to tomorrow instead of the day after. Fixed on web in `d02848c`: the sign-in screen has "Try it without an account" (local only, sign in later to sync), and Still moist now adds one day to whichever is later, the check or the planned date, so due or overdue goes to tomorrow and a plant due in 2 days moves to 3 days. Helper line on Home and Plant detail. Android parity in the same commit for the next build. 40 web tests and e2e pass, 36 Android unit tests pass, live web checked. Feedback approved and replied on IndieAppCircle; Silvae paused there until another test or top up. |
 
 ## Still to do (needs accounts or a real phone)
 
