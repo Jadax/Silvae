@@ -31,6 +31,8 @@ Limits and safety rules built in:
 - One code per Reddit username, ever. A second request gets one short note ("I sent you a code in
   this chat earlier...") and no new code.
 - Only people who ask get a code. "I love the app", bug reports and general replies are left alone.
+- The Reddit account is shared by three apps. DMs that talk about LinguaTomo, Japanese lessons or
+  SnapSquish, and replies like "no code needed" or "I do not need a code", are ignored.
 - Bots (`AutoModerator`, `*-bot`, `sticky-pro`, and similar), deleted accounts and group chats are
   skipped.
 - Messages from before the baseline (first real pass) are ignored, so old chats are never touched.

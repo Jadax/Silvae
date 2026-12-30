@@ -38,8 +38,31 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 | `scripts/reddit_code_bot.py`: watches Reddit chat DMs, chat requests and comment replies for code requests and sends one code per person, with a ledger and status file kept in `Documents/Astraiva/promo-codes` | Running. Scheduled task "Silvae Reddit Code Bot" runs a pass every 5 minutes (baseline 30 Dec 2026 14:15 SAST) |
 | Bot notes and how to pause or check it | `marketing/reddit-code-bot.md` |
 
+## Afternoon update: Product Hunt draft, directories and bot safety
+
+- **Product Hunt draft created**: https://www.producthunt.com/products/silvae (not scheduled yet).
+  Tagline "Free plant care with a real plant doctor. No ads." Tags Health & Fitness, Home,
+  Productivity. Pricing Free Options. Logo, three 1280x720 gallery images (garden, doctor, discover),
+  first comment and tester code offer saved. 10 of 14 setup items done, all 7 required items done.
+- **Directories live**:
+  - Get Indie Apps: https://getindieapps.com/app/silvae-plant-care-and-id (Education/Lifestyle listing, free).
+  - Bentavo: https://bentavo.com/app/android/org.silvae (Lifestyle, free listing; paid Featured skipped).
+- **Reddit bot safety fix**: the shared Reddit account made the Silvae bot treat a message about
+  LinguaTomo lessons as a Silvae code request (u/AnoncracyHQ, 30 Dec). One code is reserved as
+  "uncertain" in `silvae-reddit-ledger.json`; the tester later said they would ignore it. Classifier now
+  rejects "no code needed" and "no need" replies, ignores messages about other apps (LinguaTomo,
+  Japanese lessons, SnapSquish) unless Silvae or plant words are present, and the scheduled task was
+  re-enabled. `python scripts/reddit_code_bot.py --selftest` passes.
+- **Shared feedback/error log**: `C:\Users\Tushant\Documents\Astraiva\feedback-log.md` (central, with CSV).
+- **Pricing check**: current plans are R49/month, R299/year and R599 lifetime in the pricing research.
+  Play Console shows local prices including tax (for example ZAR 55.99/month). Competitor check:
+  PictureThis $7.99/month or $39.99/year, Planta $7.99 to $9.99/month or $36 to $48/year, Blossom $5.99/month.
+  Current prices stay for launch to win first users and reviews. Test R79/R399/R899 later once installs are flowing.
+- **Launch ROI playbook shared**: `marketing/launch-roi-playbook-2026-12-30.md`.
+
 ## Still to do (needs accounts or a real phone)
 
-- Post the launch kit copy to Product Hunt, r/AndroidApps, r/SideProject and LinkedIn in the next 7
-  days (copy in `marketing/launch-kit.md`).
+- Post the launch kit copy to r/AndroidApps, r/SideProject and LinkedIn in the next 7 days (copy in
+  `marketing/launch-kit.md`). Product Hunt draft is ready; schedule it when the video and a small warm
+  audience are ready.
 - Real-device Silvae Plus purchase test with the licence-tester account.
