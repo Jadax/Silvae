@@ -70,7 +70,6 @@ class WateringReminderWorker @AssistedInject constructor(
 }
 
 fun ensureChannel(context: Context) {
-    if (Build.VERSION.SDK_INT < 26) return
     val channel = NotificationChannel(CHANNEL_ID, "Watering reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
         description = "Lets you know when a plant is due for water."
     }

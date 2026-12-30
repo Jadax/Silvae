@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.1 - 2026-12-30
+
+Hardening and Play policy update.
+
+- Android now asks for coarse (city-level) location only. The weather lookup and
+  season need only your city, so the precise location permission was removed to
+  meet Google Play's minimum scope location policy. Location setup still works
+  the same way (one tap or search a city).
+- Deleting a plant on another device now also removes its care history and
+  journal photos locally, instead of leaving orphans on this phone.
+- The Silvae Plus screen now explains when Google Play isn't available on the
+  device (for example, a build without Play Store) instead of showing an empty list.
+- Added unit tests for the cached Plus entitlement rules and the free photo-ID
+  message.
+- Smaller cleanups from lint (obsolete SDK check in the reminder channel setup).
+
 ## 0.6.0 - 2026-12-20
 
 Silvae Plus, the optional way to support the app while keeping core care free.

@@ -77,7 +77,7 @@ fun OnboardingScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                             modifier = Modifier.padding(top = 6.dp, bottom = 14.dp),
                         )
                         Button(
-                            onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
+                            onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) },
                             enabled = !location.detecting,
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                         ) { Text(if (location.detecting) "Finding you…" else "📍 Use my current location") }

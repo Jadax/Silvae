@@ -48,6 +48,13 @@ Open `apps/android` in Android Studio (minSdk 26).
 - **Architecture, constraints, quotas, roadmap:** [`docs/SILVAE_BLUEPRINT.md`](docs/SILVAE_BLUEPRINT.md)
 - **Current status and release steps:** [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 
+## Docs & marketing
+
+- QA report 0.6.1: `docs/QA_REPORT_0.6.1.md`
+- `marketing/launch-kit.md`, `marketing/growth-playbook-2026-12-30.md`, `marketing/seo-keywords-2026-12-30.md`, `marketing/pricing-research-2026-12-30.md`
+- Free web tools and guides on astraiva.app: `guides/how-often-to-water-houseplants.html`, `tools/pet-safe-plants.html` (generators in `scripts/make_water_guide.py`, `scripts/make_pet_safe_tool.py`)
+- Store graphics: `scripts/make_store_screenshots.py` (raw screens in `apps/android/store-assets/screens-v0.6.1/`, framed output in `marketing-v0.6.1/`)
+
 ## License
 
 MIT (app). Models/data per their own licenses.

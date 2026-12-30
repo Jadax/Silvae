@@ -1,0 +1,35 @@
+# Silvae marketing actions - 30 December 2026
+
+No em dashes in copy. No paid promotion, no upvote services, no review incentives.
+
+## App hardening and release
+
+| Change | Status |
+|---|---|
+| 0.6.1 (versionCode 12): coarse location only, remote plant cascade delete, Plus Store-unavailable message, PlusRules tests | Built and QA-tested; tag `v0.6.1` pushed (see docs/QA_REPORT_0.6.1.md) |
+| Play Console Location permissions declaration for the 0.6.0 bundle | Resolved by removing ACCESS_FINE_LOCATION in 0.6.1 and shipping it; new bundles no longer request precise location |
+| Play Store listing screenshots | 6 new framed 1080x1920 screenshots generated from real 0.6.1 screens (`apps/android/store-assets/marketing-v0.6.1/`) and uploaded |
+
+## Website (astraiva.app)
+
+| Change | Status |
+|---|---|
+| New Silvae hero images from 0.6.1 screens (`silvae-garden-2026.jpg`, `silvae-doctor-2026.jpg`, `silvae-discover-2026.jpg`) | Added to assets and product page |
+| Product page updated (0.6.1, Silvae Plus, screenshot alt text, schema) | Live after push |
+| Guide: How often to water houseplants (`guides/how-often-to-water-houseplants.html`) | Added with FAQ + Breadcrumb + Article schema |
+| Free tool: Pet-Safe Plant Checker (`tools/pet-safe-plants.html`) | Added: search 400 species, cat/dog toxicity, no upload, no account |
+| Sitemap and home page cards | Updated |
+
+## Play Console
+
+- 0.6.1 release notes: see `apps/android/store-assets/text/whats_new.txt` (292 chars).
+- Video field: not updated (no Silvae video published yet).
+- Promo codes: see Play Console > Monetise > Promo codes if created. Never paste the full list in public.
+
+## Still to do (needs accounts or a real phone)
+
+- Upload the demo Short to @AstraivaApps (video file is built by `scripts/make_demo_video_silvae.py`).
+- Post the launch kit copy to Product Hunt, r/AndroidApps, r/SideProject and LinkedIn in the next 7
+  days (copy in `marketing/launch-kit.md`).
+- Real-device Silvae Plus purchase test with the licence-tester account.
+- Create lifetime promo codes if the Play Console promo-code flow is available for the product.

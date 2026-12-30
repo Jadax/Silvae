@@ -250,8 +250,19 @@ class CloudSync @Inject constructor(
         val doc = change.document
         val id = doc.id
         if (change.type == DocumentChange.Type.REMOVED) {
+            // Deleted on another device: remove the plant AND its diary locally so
+            // no orphaned care events or journal photos stay behind on this phone.
             pendingDao.deleteById("plant:$id")
+            eventDao.all().filter { it.plantId == id }.forEach { pendingDao.deleteById("event:${it.id}") }
+            photoDao.getForPlant(id).forEach { entry ->
+                entry.localPath?.let { runCatching { File(it).delete() } }
+                pendingDao.deleteById("photo:${entry.id}")
+                pendingDao.deleteById("blob:${entry.id}")
+            }
             plantDao.deleteById(id)
+            eventDao.deleteForPlant(id)
+            photoDao.deleteCommentsForPlant(id)
+            photoDao.deleteForPlant(id)
             return
         }
         if (isQueued("plant", id)) return

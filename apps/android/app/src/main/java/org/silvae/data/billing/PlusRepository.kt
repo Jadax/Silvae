@@ -30,6 +30,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import org.silvae.BuildConfig
 import org.silvae.auth.AuthRepository
+import org.silvae.domain.billing.PlusRules
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -99,9 +100,7 @@ class PlusRepository @Inject constructor(
     init {
         val storedPlus = prefs.getBoolean("plus", false)
         val expires = prefs.getString("expiresAt", null)
-        val stillActive = storedPlus && (expires == null || (runCatching {
-            java.time.Instant.parse(expires).toEpochMilli()
-        }.getOrNull() ?: 0L) > System.currentTimeMillis())
+        val stillActive = PlusRules.cachedEntitlementActive(storedPlus, expires, System.currentTimeMillis())
         _state.update { it.copy(plus = stillActive, expiresAt = if (stillActive) expires else null) }
 
         scope.launch {
@@ -155,7 +154,13 @@ class PlusRepository @Inject constructor(
                         loadOffers()
                     }
                 } else {
-                    _state.update { it.copy(storeAvailable = false) }
+                    _state.update {
+                        it.copy(
+                            storeAvailable = false,
+                            loadingOffers = false,
+                            message = "Google Play isn't available on this device, so Silvae Plus can't be bought here. The free app still works.",
+                        )
+                    }
                 }
             }
 

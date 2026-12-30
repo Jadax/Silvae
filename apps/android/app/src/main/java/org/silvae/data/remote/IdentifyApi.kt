@@ -45,8 +45,7 @@ class IdentifyApiException(val code: String, val status: Int) : Exception(code)
 /** Turns an identify API error code into something a person can act on. */
 fun friendlyIdentifyMessage(code: String, status: Int): String = when (code) {
     "no_key" -> "Photo ID isn't set up on this server yet. Try the checklist below."
-    "quota_exceeded" ->
-        "You've used your 5 free photo IDs this month. Silvae Plus gives you unlimited IDs: open You, then Silvae Plus."
+    "quota_exceeded" -> org.silvae.domain.billing.PlusRules.quotaExceededMessage(5)
     "budget_exhausted" -> "Today's identification budget is used up. Try again tomorrow."
     "upstream" -> "The identification service is temporarily unavailable. Try again in a moment."
     "unauthorized" -> "Sign-in expired. Restart the app and try again."

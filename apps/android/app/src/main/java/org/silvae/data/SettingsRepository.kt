@@ -58,7 +58,7 @@ class SettingsRepository @Inject constructor(
     suspend fun searchPlaces(query: String): List<Place> = locationApi.search(query)
 
     /**
-     * Requires ACCESS_FINE_LOCATION/ACCESS_COARSE_LOCATION to already be
+     * Requires ACCESS_COARSE_LOCATION (city-level is plenty for weather) to already be
      * granted — callers check first. Never surfaces a raw exception message
      * to the UI (a bare "Timed out waiting for 15000 ms" is meaningless to a
      * user with a weak GPS signal) — every failure path gets a friendly one.

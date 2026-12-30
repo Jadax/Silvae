@@ -1,5 +1,5 @@
-Silvae 0.6.0
-- Silvae Plus is here: unlimited plant photo IDs and health checks with a monthly, yearly or one-time plan.
-- The free plan still includes every care feature and 5 photo IDs a month.
-- No ads. No data selling. Ever.
-- Care plans, journal and reminders keep working offline and sync across devices.
+Silvae 0.6.1
+- Location is now city-level only (coarse), for local weather and season advice.
+- Deleting a plant on another device cleans up its care history and journal on this phone too.
+- Silvae Plus screen explains when Google Play is unavailable on the device.
+- Fixes and cleaner setup.

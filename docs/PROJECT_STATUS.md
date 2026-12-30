@@ -1,12 +1,12 @@
 ﻿# Silvae project status
 
-Updated: 20 December 2026 (release 0.6.0)
+Updated: 30 December 2026 (release 0.6.1)
 
 ## Current position
 
 Silvae is live on the web at **https://silvae.vercel.app** (auto-deploys from `main`)
-and on Google Play as `org.silvae` (0.5.3 live; 0.6.0 with Silvae Plus being
-released). The web PWA, the native Android app, the shared care engine and the
+and on Google Play as `org.silvae` (0.6.0 live; 0.6.1 in review: Play policy location fix,
+remote delete cascade, Plus store-unavailable message). The web PWA, the native Android app, the shared care engine and the
 Vercel API functions all build and pass their tests. Releases are automated:
 pushing a `v*` tag builds a signed AAB, uploads it to Google Play's internal
 track and creates a GitHub release; promoting to production is done in Play
@@ -50,6 +50,20 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   Licence testers list "Silvae testers" includes sharma.tushant@gmail.com, so
   test purchases are free while that account is a licence tester.
 - **Release notes file:** `apps/android/store-assets/text/whats_new.txt` (0.6.0).
+
+### 0.6.1 hardening (30 Dec 2026)
+
+- Removed ACCESS_FINE_LOCATION. Android now requests coarse (city-level) location only, which
+  clears the Play Console "Location permissions" task (minimum scope policy) and is all the
+  weather lookup needs. New bundles no longer trip the declaration requirement.
+- Remote plant deletion now cleans up local care events and journal files on the other device.
+- Silvae Plus screen explains when Google Play is not available on the device.
+- PlusRules unit tests (5) added; lint is 0 errors, 30 warnings (dependency advisories and KTX
+  suggestions). QA report: docs/QA_REPORT_0.6.1.md.
+- Marketing kit and growth docs are in marketing/ (launch kit, growth playbook, SEO keywords,
+  pricing research, actions log). Play listing has new framed screenshots
+  (apps/android/store-assets/marketing-v0.6.1/). Astraiva website has new Silvae hero images, a
+  watering guide and a free pet-safe plant checker.
 
 ## What works now
 
