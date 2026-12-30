@@ -56,6 +56,7 @@ Open `apps/android` in Android Studio (minSdk 26).
 - Store graphics: `scripts/make_store_screenshots.py` (raw screens in `apps/android/store-assets/screens-v0.6.1/`, framed output in `marketing-v0.6.1/`)
 - Demo Short: `scripts/make_demo_video_silvae.py` -> `marketing/demo/silvae_demo_25s_vertical.mp4` (published on @AstraivaApps: https://youtube.com/shorts/be0XpC5yNSY)
 - Play promo codes: 50 one-time codes for `silvae_plus_lifetime` (kept outside the repo, never commit the CSV)
+- Reddit code bot: `scripts/reddit_code_bot.py` and `marketing/reddit-code-bot.md` (answers Reddit code requests with one lifetime tester code per person; scheduled every 5 minutes on this PC)
 
 ## License
 

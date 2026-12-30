@@ -68,6 +68,11 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
 - 50 one-time promo codes for Silvae Plus Lifetime were created in Play Console (scheduled
   31 Dec 2026 to 28 Feb 2027); the CSV is kept outside the repo. A 26 second demo Short from the
   real 0.6.1 screens is live on @AstraivaApps (https://youtube.com/shorts/be0XpC5yNSY).
+- Reddit code bot (`scripts/reddit_code_bot.py`, notes in `marketing/reddit-code-bot.md`) answers
+  Reddit DMs, chat requests and comment replies asking for a code with one lifetime tester code per
+  person. Scheduled task "Silvae Reddit Code Bot" runs a pass every 5 minutes (baseline 30 Dec 2026
+  14:15 SAST). Launch copy now offers "DM me for a free lifetime code, it's a test code, no review
+  needed" in `marketing/launch-kit.md`.
 
 ## What works now
 

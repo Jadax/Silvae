@@ -23,6 +23,31 @@ GitHub: https://github.com/Jadax/Silvae
   R599 lifetime in South Africa).
 - Never: ads, selling data, subscription for basic care.
 
+## 50 lifetime codes for testers
+
+There are 50 one-time codes for Silvae Plus Lifetime. Their only job is to get Plus into the hands of
+people who will try it and say what broke. One code per person. Never ask for a review in exchange.
+
+The line to use when it fits the room (Reddit posts, Product Hunt comment, X, DMs):
+
+> If you want to try Plus, DM me and I'll send a free lifetime code while they last. It's a test
+> code, so just tell me if something breaks. No review needed.
+
+Rules that keep this clean:
+
+- Only offer a code where the community allows it. In help-first subs like r/houseplants and
+  r/plantclinic, answer the question and leave the code offer out.
+- Say "test code" and mean it. Ask what broke or felt off; never ask for stars, upvotes or posts.
+- Codes are redeemable from 31 December 2026 10:27 to 28 February 2027 23:00 SAST. Once redeemed the
+  lifetime unlock stays. If someone asks after the deadline or the 50 run out, say so plainly.
+- The Reddit side is automated: `scripts/reddit_code_bot.py` watches DMs, chat requests and comment
+  replies for code requests and sends one code per person using the wording in
+  `marketing/reddit-code-bot.md`. Never paste the code CSV anywhere public.
+
+How a tester redeems a code: Google Play Store app, profile picture, Payments and subscriptions,
+Redeem code. Or start the lifetime purchase in Silvae and tap Redeem code on the Google Play payment
+screen. The code unlocks unlimited photo IDs on the Google account that redeems it.
+
 ## Product Hunt
 
 Name: Silvae
@@ -50,6 +75,9 @@ First comment:
 >
 > Android and web, same account, syncs both ways (works offline and catches up when you reconnect).
 > Built solo in South Africa. I'd love feedback on the care engine and on what to add next.
+>
+> One more thing: I have 50 free lifetime Plus codes for testers. DM me here or on Reddit
+> (u/jadax) and I'll send one. Just tell me if something breaks, no review needed.
 
 ## Reddit
 
@@ -71,6 +99,9 @@ Body:
 >
 > Play: https://play.google.com/store/apps/details?id=org.silvae
 > Web: https://silvae.vercel.app
+>
+> If you want to test the optional Plus plan, I have 50 free lifetime codes. DM me and I'll send
+> one. It's a test code, so just tell me if something breaks. No review needed.
 >
 > Happy to answer anything about the care engine or the Android build.
 
@@ -94,6 +125,9 @@ Body:
 >
 > Play: link. Web: link. Built with Kotlin + Jetpack Compose, React, Firebase and a Vercel proxy.
 > Feedback welcome.
+>
+> I also have 50 free lifetime Plus codes for testers. DM me and I'll send one. It's a test code,
+> so tell me what breaks. No review needed.
 
 ## X / Twitter (thread)
 
@@ -105,7 +139,9 @@ Body:
    for yellow leaves, root rot, pests and more.
 4. Free accounts get 5 photo IDs a month. Photo IDs cost money per call, so an optional Plus plan
    (monthly, yearly or lifetime) makes them unlimited. Every care feature stays free.
-5. Built solo in South Africa. If you kill plants and want to stop, try it:
+5. I've got 50 free lifetime Plus codes for testers. DM me and I'll send one. Tell me what breaks,
+   no review needed.
+6. Built solo in South Africa. If you kill plants and want to stop, try it:
    https://play.google.com/store/apps/details?id=org.silvae
 
 ## LinkedIn
@@ -122,6 +158,9 @@ Body:
 >
 > Built by me with Kotlin, Jetpack Compose, React, Firebase and Vercel. Try it:
 > https://play.google.com/store/apps/details?id=org.silvae
+>
+> If you'd like to try Plus, DM me for a free lifetime code. I have 50 for testers, and I'd just
+> like to hear what breaks.
 
 ## YouTube Shorts
 
@@ -145,6 +184,8 @@ Description (paste with the Play link first):
 > Free on Google Play: https://play.google.com/store/apps/details?id=org.silvae
 > Web: https://silvae.vercel.app
 > More: https://astraiva.app/apps/silvae.html
+> Want to test Plus? I have 50 free lifetime codes for testers. DM me on Reddit (u/jadax) and I'll
+> send one. It's a test code, so tell me what breaks. No review needed.
 
 ## App directories and launch sites
 
@@ -168,16 +209,17 @@ I built Silvae, a free plant care app for Android and web. It gives every plant 
 feeding plan based on pot, soil, season and the local weather, plus photo identification and a
 plant symptom checker. There are no ads and no data selling.
 
-If it's useful for your followers or customers, here's a free lifetime Plus code for you:
-[CODE]. It unlocks unlimited photo IDs. No review or post required. If you do share it, the Play
-link is https://play.google.com/store/apps/details?id=org.silvae and the page is
+If it's useful for your followers or customers, here's a free lifetime Plus code to test Plus
+yourself: [CODE]. It unlocks unlimited photo IDs. It's a tester code, so I'd love to know what
+breaks. No review, post or link is required. If you do share it, the Play link is
+https://play.google.com/store/apps/details?id=org.silvae and the page is
 https://astraiva.app/apps/silvae.html.
 
 Thanks for looking,
 Tushant, Astraiva
 
 Rules: one code per person, never paste the whole list, never ask for a review, never pay for
-coverage.
+coverage. The code is a thank-you for testing, not a trade for a post.
 
 ## ASO: what the store listing should say
 
