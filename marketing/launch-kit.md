@@ -170,13 +170,16 @@ See `scripts/make_demo_video_silvae.py` for the generator (output in `marketing/
 Published 30 Dec 2026: "Water the right plant on the right day #shorts"
 https://youtube.com/shorts/be0XpC5yNSY (26 s, from the real 0.6.1 screens).
 
+Published 30 Dec 2026 (evening): "Terracotta vs plastic: which pot would you check tomorrow? #shorts"
+https://youtube.com/shorts/yP6KYATJvOE (28 s, real 0.6.2 web screens, built by
+`scripts/make_two_pots_short.py`). Posted under the Silvae post on Anoncracy too.
+
 Next titles:
 
 - "Never forget to water your plants again #shorts"
 - "This plant app checks the weather before it reminds you"
 - "Plant Doctor: identify a plant and a sick leaf from one photo"
 - "Free plant care with no ads: Silvae in 30 seconds"
-- "Same plant, two pots: terracotta vs plastic (watch the watering date change)"
 - "Still damp? Tap Still moist and we'll check again tomorrow"
 
 Description (paste with the Play link first):

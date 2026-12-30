@@ -73,7 +73,8 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 | Garden cards show "Watered today" or "Checked today, still damp" (and "Refreshed today" for glass pots) | Web and Android |
 | Android gets Still moist on due plants and the plant screen, plus a "Why this schedule?" card (pot, soil, light, weather) | Added with parity tests |
 | Tester replies closed | `Documents/Astraiva/hq/tester-reports` reports 91f9e90e, e934e0fc; feedback log row added; private issue #9 closed; thanked the tester in Reddit chat. 0.6.2 (versionCode 13) tagged `v0.6.2`, internal upload done, production release submitted for review |
-| Content idea from the feedback | Short: two pots of the same Monstera, one terracotta and one plastic, showing the watering date change. Titles added to `marketing/launch-kit.md`. |
+| Content idea from the feedback | Short now live: "Terracotta vs plastic: which pot would you check tomorrow? #shorts" https://youtube.com/shorts/yP6KYATJvOE (28 s, real 0.6.2 screens, generator `scripts/make_two_pots_short.py`). Commented under the Silvae Anoncracy post with the clip and a card preview, and sent the link to the tester in Reddit chat. |
+| Comms check (30 Dec evening) | Replied to AnoncracyHQ in Reddit chat and closed report e8bd26c4. Gmail App/Silvae had one new item, a Web3Forms sales pitch from Formerry, no tester feedback. No new comments or messages on the Anoncracy post before our own comment. |
 
 ## Still to do (needs accounts or a real phone)
 
