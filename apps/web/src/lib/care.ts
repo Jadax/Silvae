@@ -162,17 +162,28 @@ export function waterVerb(plant: Pick<PlantRow, "potType">): string {
   return plant.potType === "glass" ? "Refresh water" : "Water";
 }
 
-/** Friendly "water today / tomorrow / in N days" label shared by Home and PlantDetail. */
+export type NextAction = "water" | "check";
+
+/** After a "Still moist" check, the next reminder is a soil check, not a watering. */
+export function nextActionFor(waterAt?: string, checkAt?: string): NextAction {
+  if (!checkAt) return "water";
+  if (!waterAt) return "check";
+  return new Date(checkAt).getTime() > new Date(waterAt).getTime() ? "check" : "water";
+}
+
+/** Friendly "water today / tomorrow / in N days" or "check soil ..." label shared by Home and PlantDetail. */
 export function waterStatusLabel(
   nextWaterAt: string | Date | undefined,
   verb = "Water",
+  action: NextAction = "water",
 ): { label: string; tone: WaterTone; days?: number } {
   if (!nextWaterAt) return { label: "Schedule pending", tone: "neutral" };
   const days = daysFromToday(new Date(nextWaterAt));
-  if (days < 0) return { label: `${verb} today (${-days} day${days === -1 ? "" : "s"} late)`, tone: "due", days };
-  if (days === 0) return { label: `${verb} today`, tone: "due", days };
-  if (days === 1) return { label: `${verb} tomorrow`, tone: "soon", days };
-  return { label: `${verb} in ${days} days`, tone: "happy", days };
+  const labelVerb = action === "check" ? "Check soil" : verb;
+  if (days < 0) return { label: `${labelVerb} today (${-days} day${days === -1 ? "" : "s"} late)`, tone: "due", days };
+  if (days === 0) return { label: `${labelVerb} today`, tone: "due", days };
+  if (days === 1) return { label: `${labelVerb} tomorrow`, tone: "soon", days };
+  return { label: `${labelVerb} in ${days} days`, tone: "happy", days };
 }
 
 /** Plain-language reasons behind the watering interval (keys come from the core engine). */

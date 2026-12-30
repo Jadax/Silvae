@@ -39,6 +39,15 @@ class MoistCheckTest {
     }
 
     @Test
+    fun `a moist check makes the next reminder say check soil`() {
+        assertEquals(true, isCheckNext(waterAt = now.minus(1, ChronoUnit.HOURS), checkAt = now))
+        assertEquals(false, isCheckNext(waterAt = now, checkAt = now.minus(1, ChronoUnit.HOURS)))
+        val tomorrow = Instant.now().plus(1, ChronoUnit.DAYS)
+        assertEquals("Check soil tomorrow", waterStatusLabel(tomorrow, "Water", check = true).label)
+        assertEquals("Water tomorrow", waterStatusLabel(tomorrow, "Water", check = false).label)
+    }
+
+    @Test
     fun `two pots of the same plant get different intervals`() {
         val species = Species(
             slug = "monstera-deliciosa",

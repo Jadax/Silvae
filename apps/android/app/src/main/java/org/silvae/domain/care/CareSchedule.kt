@@ -119,19 +119,24 @@ fun nextWaterAt(
     )
 }
 
-/** "Water today / tomorrow / in N days" — mirrors waterStatusLabel (apps/web/src/lib/care.ts). */
+/** True when the latest care was a "Still moist" check, so the next reminder is to check the soil. */
+fun isCheckNext(waterAt: Instant?, checkAt: Instant?): Boolean =
+    checkAt != null && (waterAt == null || checkAt.isAfter(waterAt))
+
+/** "Water today / tomorrow / in N days" or "Check soil ..." - mirrors waterStatusLabel (apps/web/src/lib/care.ts). */
 sealed interface WaterTone { data object Due : WaterTone; data object Soon : WaterTone; data object Happy : WaterTone; data object Neutral : WaterTone }
 data class WaterStatus(val label: String, val tone: WaterTone, val days: Long? = null)
 
-fun waterStatusLabel(nextWaterAt: Instant?, verb: String = "Water"): WaterStatus {
+fun waterStatusLabel(nextWaterAt: Instant?, verb: String = "Water", check: Boolean = false): WaterStatus {
     if (nextWaterAt == null) return WaterStatus("Schedule pending", WaterTone.Neutral)
     val zone = java.time.ZoneId.systemDefault()
     val days = java.time.temporal.ChronoUnit.DAYS.between(Instant.now().atZone(zone).toLocalDate(), nextWaterAt.atZone(zone).toLocalDate())
+    val labelVerb = if (check) "Check soil" else verb
     return when {
-        days < 0 -> WaterStatus("$verb today (${-days} day${if (days == -1L) "" else "s"} late)", WaterTone.Due, days)
-        days == 0L -> WaterStatus("$verb today", WaterTone.Due, 0)
-        days == 1L -> WaterStatus("$verb tomorrow", WaterTone.Soon, 1)
-        else -> WaterStatus("$verb in $days days", WaterTone.Happy, days)
+        days < 0 -> WaterStatus("$labelVerb today (${-days} day${if (days == -1L) "" else "s"} late)", WaterTone.Due, days)
+        days == 0L -> WaterStatus("$labelVerb today", WaterTone.Due, 0)
+        days == 1L -> WaterStatus("$labelVerb tomorrow", WaterTone.Soon, 1)
+        else -> WaterStatus("$labelVerb in $days days", WaterTone.Happy, days)
     }
 }
 

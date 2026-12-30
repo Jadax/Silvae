@@ -3,19 +3,19 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { latestCare, listPlants, logCareEvent, savePlant } from "../lib/repo";
 import { speciesBySlug } from "../lib/seed";
-import { DAY, applyStillMoist, envForPlant, feedingPlan, rescheduleWater, todayCareNote, waterStatusLabel, waterVerb } from "../lib/care";
+import { DAY, applyStillMoist, envForPlant, feedingPlan, nextActionFor, rescheduleWater, todayCareNote, waterStatusLabel, waterVerb, type NextAction } from "../lib/care";
 import { usePlace, useSettings } from "../lib/settings";
 import { useWeather } from "../hooks/useWeather";
 import { currentSeason } from "../lib/weather";
 import type { CareEventRow, PlantRow } from "../lib/db";
 
-function waterStatus(plant: PlantRow) {
-  return waterStatusLabel(plant.nextWaterAt, waterVerb(plant));
+function waterStatus(plant: PlantRow, action: NextAction = "water") {
+  return waterStatusLabel(plant.nextWaterAt, waterVerb(plant), action);
 }
 
-export function PlantCard({ plant, careNote }: { plant: PlantRow; careNote?: string }) {
+export function PlantCard({ plant, careNote, nextAction = "water" }: { plant: PlantRow; careNote?: string; nextAction?: NextAction }) {
   const species = speciesBySlug(plant.speciesSlug);
-  const status = waterStatus(plant);
+  const status = waterStatus(plant, nextAction);
   const { data: settings } = useSettings();
   const hasPets = Boolean(settings?.pets.cat || settings?.pets.dog);
   const risky = hasPets && species?.toxicity.pets;
@@ -223,7 +223,15 @@ export default function Home() {
       )}
       {tomorrow.length > 0 && (
         <div className="tomorrow-row">
-          {tomorrow.map((plant) => <Link key={plant.id} className="tomorrow-chip" to={`/plants/${plant.id}`}>{plant.avatarPhotoUrl ? <img src={plant.avatarPhotoUrl} alt="" /> : <span aria-hidden>{'🌿'}</span>} {plant.name}</Link>)}
+          {tomorrow.map((plant) => {
+            const action = nextActionFor(latest?.water[plant.id]?.at, latest?.moist_check[plant.id]?.at);
+            return (
+              <Link key={plant.id} className="tomorrow-chip" to={`/plants/${plant.id}`}>
+                {plant.avatarPhotoUrl ? <img src={plant.avatarPhotoUrl} alt="" /> : <span aria-hidden>{'🌿'}</span>}
+                {action === "check" ? "Check soil: " : ""}{plant.name}
+              </Link>
+            );
+          })}
         </div>
       )}
 
@@ -249,6 +257,7 @@ export default function Home() {
             <PlantCard
               key={plant.id}
               plant={plant}
+              nextAction={nextActionFor(latest?.water[plant.id]?.at, latest?.moist_check[plant.id]?.at)}
               careNote={todayCareNote({
                 waterAt: latest?.water[plant.id]?.at,
                 checkAt: latest?.moist_check[plant.id]?.at,

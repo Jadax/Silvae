@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.first
 import org.silvae.MainActivity
 import org.silvae.R
 import org.silvae.data.PlantRepository
+import org.silvae.domain.care.MOIST_CHECK
+import org.silvae.domain.care.isCheckNext
 import org.silvae.domain.care.waterStatusLabel
 import org.silvae.domain.care.waterVerb
 import java.time.Instant
@@ -40,14 +42,21 @@ class WateringReminderWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = runCatching {
         val plants = plantRepository.observePlants().first()
-        val due = plants.filter { plant ->
-            val status = waterStatusLabel(plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }, waterVerb(plant.potType))
-            (status.days ?: 1) <= 0
-        }.map { it.name }
+        val due = plants.mapNotNull { plant ->
+            val waterAt = plantRepository.lastCare(plant.id, "water")?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            val checkAt = plantRepository.lastCare(plant.id, MOIST_CHECK)?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            val check = isCheckNext(waterAt, checkAt)
+            val status = waterStatusLabel(
+                plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
+                waterVerb(plant.potType),
+                check = check,
+            )
+            if ((status.days ?: 1) <= 0) plant.name to check else null
+        }
         if (due.isNotEmpty()) notify(due)
     }.fold(onSuccess = { Result.success() }, onFailure = { Result.retry() })
 
-    private fun notify(names: List<String>) {
+    private fun notify(due: List<Pair<String, Boolean>>) {
         val context = applicationContext
         ensureChannel(context)
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -57,11 +66,24 @@ class WateringReminderWorker @AssistedInject constructor(
         }
         val intent = Intent(context, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-        val title = if (names.size == 1) "${names.first()} is thirsty today" else "${names.size} plants are thirsty today"
+        val waters = due.filterNot { it.second }.map { it.first }
+        val checks = due.filter { it.second }.map { it.first }
+        val allChecks = waters.isEmpty()
+        val title = when {
+            allChecks && checks.size == 1 -> "${checks.first()} needs a soil check today"
+            allChecks -> "${checks.size} plants need a soil check today"
+            due.size == 1 -> "${due.first().first} is thirsty today"
+            else -> "${due.size} plants need care today"
+        }
+        val content = when {
+            allChecks -> "Open Silvae to check the soil."
+            waters.size == due.size -> "Open Silvae to water them."
+            else -> "Open Silvae to see what they need."
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
-            .setContentText("Open Silvae to water them.")
+            .setContentText(content)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

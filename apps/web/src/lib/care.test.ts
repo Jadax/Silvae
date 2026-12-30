@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Env, Species } from "@silvae/core";
-import { applyStillMoist, todayCareNote, DAY, feedingPlan, fertilizerMix, lastDone, rescheduleWater, waterStatusLabel } from "./care";
+import { applyStillMoist, nextActionFor, todayCareNote, DAY, feedingPlan, fertilizerMix, lastDone, rescheduleWater, waterStatusLabel } from "./care";
 import type { CareEventRow, PlantRow } from "./db";
 
 const species: Species = {
@@ -57,7 +57,19 @@ describe("care schedule", () => {
     const checked = applyStillMoist(terracotta, now);
     expect(checked.nextWaterAt).toBe("2026-12-31T10:00:00.000Z");
     expect(plastic.nextWaterAt).toBe("2026-12-30T08:00:00.000Z");
-    expect(waterStatusLabel(checked.nextWaterAt).label).toBe("Water tomorrow");
+    expect(waterStatusLabel(checked.nextWaterAt, "Water", "check").label).toBe("Check soil tomorrow");
+  });
+
+  it("a recent still moist check marks the next step as a soil check", () => {
+    expect(nextActionFor("2026-12-30T08:00:00.000Z", "2026-12-30T09:00:00.000Z")).toBe("check");
+    expect(nextActionFor("2026-12-30T10:00:00.000Z", "2026-12-30T09:00:00.000Z")).toBe("water");
+    expect(nextActionFor(undefined, "2026-12-30T09:00:00.000Z")).toBe("check");
+    expect(nextActionFor("2026-12-30T08:00:00.000Z", undefined)).toBe("water");
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(12, 0, 0, 0);
+    expect(waterStatusLabel(tomorrow, "Water", "check").label).toBe("Check soil tomorrow");
+    expect(waterStatusLabel(tomorrow, "Refresh water").label).toBe("Refresh water tomorrow");
   });
 
   it("still moist on a plant due later moves its next watering back one day, not earlier", () => {

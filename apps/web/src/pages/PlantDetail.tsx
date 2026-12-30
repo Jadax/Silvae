@@ -23,6 +23,7 @@ import {
   feedingPlan,
   lastDone,
   lastWateredAt,
+  nextActionFor,
   potLabel,
   rescheduleWater,
   waterStatusLabel,
@@ -142,9 +143,11 @@ export default function PlantDetail() {
   const inWater = plant.potType === "glass";
   const verb = waterVerb(plant);
   const lastWater = lastDone(events, "water");
+  const lastCheck = lastDone(events, "moist_check");
+  const action = nextActionFor(lastWater?.toISOString(), lastCheck?.toISOString());
   const schedule = computeSchedule(plant, species, env, lastWateredAt(plant, events));
   const nextWater = plant.nextWaterAt ? new Date(plant.nextWaterAt) : schedule?.nextAt;
-  const status = waterStatusLabel(nextWater, verb);
+  const status = waterStatusLabel(nextWater, verb, action);
   const waterAmount = species && env && !inWater
     ? irrigation(species, env, { potSizeCm: plant.potSizeCm, outdoor: plant.locationType === "outdoor" })
     : undefined;
@@ -199,7 +202,11 @@ export default function PlantDetail() {
           <span className="eyebrow">Next up</span>
           <h2>{status.label}</h2>
           <p>
-            {nextWater ? `${verb} ${plant.name} around ${formatDate(nextWater)}.` : "Working out the best schedule."}
+            {nextWater
+              ? action === "check"
+                ? `Check ${plant.name}'s soil around ${formatDate(nextWater)}. Water only if it's dry.`
+                : `${verb} ${plant.name} around ${formatDate(nextWater)}.`
+              : "Working out the best schedule."}
             {lastWater ? ` Last done ${formatDate(lastWater)}.` : ""}
           </p>
           <span className={`care-pill ${status.tone === "due" ? "due" : "happy"}`}><i />{status.tone === "due" ? "Needs attention" : "Looking good"}</span>

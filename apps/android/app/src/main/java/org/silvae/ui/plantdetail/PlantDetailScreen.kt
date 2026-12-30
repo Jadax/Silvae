@@ -49,6 +49,7 @@ import org.silvae.domain.care.MOIST_CHECK
 import org.silvae.domain.care.ScheduleResult
 import org.silvae.domain.care.careEventLabel
 import org.silvae.domain.care.potWaterMl
+import org.silvae.domain.care.isCheckNext
 import org.silvae.domain.care.waterStatusLabel
 import org.silvae.domain.care.waterVerb
 import java.time.Instant
@@ -83,7 +84,14 @@ fun PlantDetailScreen(
     }
 
     val plant = ui.plant ?: return
-    val status = waterStatusLabel(plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }, waterVerb(plant.potType))
+    val lastWaterAt = ui.events.filter { it.type == "water" }.maxByOrNull { it.at }?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val lastCheckAt = ui.events.filter { it.type == MOIST_CHECK }.maxByOrNull { it.at }?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val checkPending = isCheckNext(lastWaterAt, lastCheckAt)
+    val status = waterStatusLabel(
+        plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
+        waterVerb(plant.potType),
+        check = checkPending,
+    )
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(18.dp).imePadding()) {
         item {
@@ -110,12 +118,20 @@ fun PlantDetailScreen(
                 Column(Modifier.padding(18.dp)) {
                     Text("NEXT LITTLE TASK", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                     Text(status.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    val amount = when {
-                        plant.potType == "glass" -> "Growing in water: top it up and replace all the water weekly."
-                        plant.potSizeCm != null -> "Give about ${potWaterMl(plant.potSizeCm)} ml, enough to soak a ${plant.potSizeCm.toInt()} cm pot until a little drains out."
-                        else -> null
+                    if (checkPending) {
+                        Text(
+                            "Check the soil first. Water only if it's dry.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    } else {
+                        val amount = when {
+                            plant.potType == "glass" -> "Growing in water: top it up and replace all the water weekly."
+                            plant.potSizeCm != null -> "Give about ${potWaterMl(plant.potSizeCm)} ml, enough to soak a ${plant.potSizeCm.toInt()} cm pot until a little drains out."
+                            else -> null
+                        }
+                        amount?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
                     }
-                    amount?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
                 }
             }
 

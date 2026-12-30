@@ -90,10 +90,11 @@ fun GardenScreen(
             }
         } else {
             val notes = remember(plants, recentCare) { recentCareNotes(plants, recentCare) }
+            val checkPending = remember(recentCare) { checkPendingIds(recentCare) }
             LazyColumn(modifier = Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text(
-                        "Still damp? Still moist gives the next watering one more day.",
+                        "Still damp? Still moist gives the next watering one more day, then says check soil.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(horizontal = 4.dp),
@@ -103,6 +104,7 @@ fun GardenScreen(
                     PlantRow(
                         plant = plant,
                         note = notes[plant.id],
+                        checkPending = plant.id in checkPending,
                         onOpen = onOpenPlant,
                         onWaterNow = { viewModel.waterNow(plant) },
                         onStillMoist = { viewModel.stillMoist(plant) },
@@ -117,11 +119,16 @@ fun GardenScreen(
 internal fun PlantRow(
     plant: PlantEntity,
     note: String?,
+    checkPending: Boolean = false,
     onOpen: (String) -> Unit,
     onWaterNow: () -> Unit,
     onStillMoist: () -> Unit,
 ) {
-    val status = waterStatusLabel(plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }, waterVerb(plant.potType))
+    val status = waterStatusLabel(
+        plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
+        waterVerb(plant.potType),
+        check = checkPending,
+    )
     val due = status.days != null && status.days <= 0
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -156,16 +163,24 @@ internal fun PlantRow(
     }
 }
 
-/** Latest watering or still-moist check per plant, shown only when it happened today. */
-internal fun recentCareNotes(plants: List<PlantEntity>, events: List<CareEventEntity>): Map<String, String> {
-    val potTypes = plants.associate { it.id to it.potType }
+private fun latestCareByPlant(events: List<CareEventEntity>): Map<String, CareEventEntity> {
     val latest = mutableMapOf<String, CareEventEntity>()
     for (e in events) {
         if (e.type != "water" && e.type != MOIST_CHECK) continue
         val cur = latest[e.plantId]
         if (cur == null || e.at > cur.at) latest[e.plantId] = e
     }
-    return latest.mapNotNull { (id, e) ->
+    return latest
+}
+
+/** Plants whose latest care was a still-moist check, so the next reminder says check soil. */
+internal fun checkPendingIds(events: List<CareEventEntity>): Set<String> =
+    latestCareByPlant(events).filterValues { it.type == MOIST_CHECK }.keys
+
+/** Latest watering or still-moist check per plant, shown only when it happened today. */
+internal fun recentCareNotes(plants: List<PlantEntity>, events: List<CareEventEntity>): Map<String, String> {
+    val potTypes = plants.associate { it.id to it.potType }
+    return latestCareByPlant(events).mapNotNull { (id, e) ->
         val note = todayCareNote(e.type, e.at, potTypes[id] ?: "plastic")
         if (note != null) id to note else null
     }.toMap()
