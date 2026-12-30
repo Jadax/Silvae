@@ -52,6 +52,13 @@ Open `apps/android` in Android Studio (minSdk 26).
 - **Architecture, constraints, quotas, roadmap:** [`docs/SILVAE_BLUEPRINT.md`](docs/SILVAE_BLUEPRINT.md)
 - **Current status and release steps:** [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 
+## Testers wanted
+
+Silvae is free and I read every reply myself. If you have 10 minutes, try one plant, tap
+Still moist on one and Watered on another, and tell me what confuses you. Guide:
+[`docs/TESTERS.md`](docs/TESTERS.md). Send feedback from You > Send feedback in the app or
+email astraiva.apps@gmail.com. No review or rating needed.
+
 ## Docs & marketing
 
 - QA report 0.6.1: `docs/QA_REPORT_0.6.1.md`

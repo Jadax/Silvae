@@ -75,6 +75,7 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 | Tester replies closed | `Documents/Astraiva/hq/tester-reports` reports 91f9e90e, e934e0fc; feedback log row added; private issue #9 closed; thanked the tester in Reddit chat. 0.6.2 (versionCode 13) tagged `v0.6.2`, internal upload done, production release submitted for review |
 | Content idea from the feedback | Short now live: "Terracotta vs plastic: which pot would you check tomorrow? #shorts" https://youtube.com/shorts/yP6KYATJvOE (28 s, real 0.6.2 screens, generator `scripts/make_two_pots_short.py`). Commented under the Silvae Anoncracy post with the clip and a card preview, and sent the link to the tester in Reddit chat. |
 | Comms check (30 Dec evening) | Replied to AnoncracyHQ in Reddit chat and closed report e8bd26c4. Gmail App/Silvae had one new item, a Web3Forms sales pitch from Formerry, no tester feedback. No new comments or messages on the Anoncracy post before our own comment. |
+| Testing and feedback loop (30 Dec evening) | Added "Send feedback" in Android You and web Account (opens the email app with version and phone details), docs/TESTERS.md plus README testers section, and `lintDebug` in Android CI. Notes in `marketing/github-testing-resources-2026-12-30.md`, follow-ups as private issues #14 to #18. |
 
 ## Still to do (needs accounts or a real phone)
 

@@ -80,6 +80,18 @@ export default function Account() {
           Get Silvae Plus on Google Play
         </a>
       </div>
+      <div className="card" style={{ maxWidth: 440 }}>
+        <h2>Something not right?</h2>
+        <p className="muted">
+          Tell me what happened and I'll look into it. Opens your email app with a few prompts.
+        </p>
+        <a
+          className="btn secondary"
+          href="mailto:astraiva.apps@gmail.com?subject=Silvae%20feedback&body=What%20happened%3A%0A%0A%0AWhat%20I%20expected%3A%0A%0A%0A"
+        >
+          Send feedback
+        </a>
+      </div>
       <SettingsPanel />
       <div className="card" style={{ maxWidth: 440 }}>
         <h2>Delete account and data</h2>

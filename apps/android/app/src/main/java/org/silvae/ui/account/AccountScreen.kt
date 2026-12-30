@@ -1,6 +1,9 @@
 package org.silvae.ui.account
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -39,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import org.silvae.BuildConfig
 import org.silvae.auth.AuthStatus
 import org.silvae.auth.AuthViewModel
 import org.silvae.ui.plus.PlusViewModel
@@ -189,6 +193,33 @@ fun AccountScreen(
                     Checkbox(checked = settings?.petDog == true, onCheckedChange = { settingsViewModel.setPets(settings?.petCat == true, it) })
                     Text("🐶 Dog")
                 }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text("Something not right?", fontWeight = FontWeight.Bold)
+                Text(
+                    "Tell me what happened and I'll look into it. The button opens your email app with the phone details already filled in.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(
+                    onClick = {
+                        val subject = "Silvae ${BuildConfig.VERSION_NAME} feedback"
+                        val body = "\n\nWhat happened:\n\n\nWhat I expected:\n\n\n" +
+                            "Device: ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, Silvae ${BuildConfig.VERSION_NAME}"
+                        val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:astraiva.apps@gmail.com")).apply {
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, body)
+                        }
+                        runCatching { context.startActivity(mail) }
+                    },
+                    modifier = Modifier.padding(top = 10.dp),
+                ) { Text("Send feedback") }
             }
         }
 

@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests
         working-directory: apps/android
         run: bash ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Lint
+        working-directory: apps/android
+        run: bash ./gradlew :app:lintDebug --no-daemon
       - name: Build debug APK
         working-directory: apps/android
         env:
