@@ -3,8 +3,9 @@ import { UnsyncedChangesError, useAuth } from "../lib/auth";
 import SettingsPanel from "../components/SettingsPanel";
 
 export default function Account() {
-  const { status, user, signOutUser, deleteAccount } = useAuth();
-  const localOnly = status === "local";
+  const { status, user, signOutUser, deleteAccount, leaveGuest } = useAuth();
+  const guest = status === "guest";
+  const localOnly = status === "local" || guest;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -54,13 +55,20 @@ export default function Account() {
       <h1>Account</h1>
       <div className="card" style={{ maxWidth: 440 }}>
         <p>
-          <strong>{localOnly ? "This device" : user?.displayName ?? user?.email}</strong>
+          <strong>{localOnly ? (guest ? "Guest" : "This device") : user?.displayName ?? user?.email}</strong>
         </p>
         <p className="muted">
-          {localOnly
-            ? "Silvae is running offline in this browser. Your plants, care history and preferences stay on this device."
-            : "Your plants, care history, journal photos and preferences sync to every device you sign in on. Your location stays on this device."}
+          {guest
+            ? "You're trying Silvae without an account. Your plants, care history and preferences stay on this device. Sign in to sync them across your phones and the web."
+            : localOnly
+              ? "Silvae is running offline in this browser. Your plants, care history and preferences stay on this device."
+              : "Your plants, care history, journal photos and preferences sync to every device you sign in on. Your location stays on this device."}
         </p>
+        {guest && (
+          <button className="btn secondary" onClick={leaveGuest}>
+            Sign in to sync
+          </button>
+        )}
         {!localOnly && (
           <button className="btn secondary" disabled={busy} onClick={() => void signOutSafely()}>
             {busy ? "Working..." : "Sign out"}

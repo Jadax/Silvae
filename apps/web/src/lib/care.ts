@@ -75,7 +75,8 @@ export function computeSchedule(
  * The stored `nextWaterAt` is what Home and reminders use. Re-derive it from
  * the care history whenever waterings are logged, backdated or deleted, so it
  * always counts from the latest real watering. A "still moist" check counts
- * too: it pushes the next reminder to the day after the check.
+ * too: if the plant was due or overdue, the next check is tomorrow; if it was
+ * already planned for later, the next watering moves back by one day.
  */
 export function rescheduleWater(
   plant: PlantRow,
@@ -85,22 +86,37 @@ export function rescheduleWater(
 ): PlantRow {
   const lastWater = lastDone(events, "water");
   const lastCheck = lastDone(events, "moist_check");
-  if (lastCheck && (!lastWater || lastCheck.getTime() > lastWater.getTime())) {
-    return { ...plant, nextWaterAt: addDays(lastCheck, 1).toISOString() };
-  }
   const last = lastWater ?? (plant.plantedAt ? new Date(plant.plantedAt) : new Date());
   const schedule = computeSchedule(plant, species, env, last);
   const nextAt = schedule?.nextAt ?? addDays(last, species?.ideal.waterIntervalDays ?? 7);
+  if (lastCheck && (!lastWater || lastCheck.getTime() > lastWater.getTime())) {
+    return { ...plant, nextWaterAt: nextCheckAfterMoist(nextAt, lastCheck).toISOString() };
+  }
   return { ...plant, nextWaterAt: nextAt.toISOString() };
 }
 
 /**
+ * One more day: a "Still moist" check moves the next watering to the day after
+ * whichever is later, the check itself or the date already planned. So a plant
+ * due today is checked again tomorrow, and one due in 2 days moves to 3 days,
+ * never earlier.
+ */
+function nextCheckAfterMoist(scheduledAt: Date, checkedAt: Date): Date {
+  const later = scheduledAt.getTime() > checkedAt.getTime() ? scheduledAt : checkedAt;
+  return addDays(later, 1);
+}
+
+/**
  * "Still moist": the soil was checked today and is still damp. That is a check,
- * not a watering, so the reminder moves to tomorrow and the check is logged as
- * its own care event (`moist_check`) instead of pretending the plant was watered.
+ * not a watering, so the check is logged as its own care event (`moist_check`)
+ * and the next watering gets one more day. For a plant due today that means
+ * tomorrow; for one planned for later it moves back one day instead of jumping
+ * forward to tomorrow.
  */
 export function applyStillMoist(row: PlantRow, now: Date = new Date()): PlantRow {
-  return { ...row, nextWaterAt: addDays(now, 1).toISOString() };
+  const scheduled = row.nextWaterAt ? new Date(row.nextWaterAt) : now;
+  const planned = Number.isNaN(scheduled.getTime()) ? now : scheduled;
+  return { ...row, nextWaterAt: nextCheckAfterMoist(planned, now).toISOString() };
 }
 
 /** True when a timestamp falls on today's local calendar day. */

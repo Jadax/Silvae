@@ -154,7 +154,7 @@ fun PlantDetailScreen(
                 careActions.forEach { type ->
                     val label = when (type) {
                         "water" -> waterVerb(plant.potType).lowercase()
-                        MOIST_CHECK -> "still moist"
+                        MOIST_CHECK -> "still moist (+1 day)"
                         else -> type
                     }
                     OutlinedButton(onClick = { if (type == MOIST_CHECK) viewModel.stillMoist() else viewModel.logCare(type) }) {
@@ -162,6 +162,12 @@ fun PlantDetailScreen(
                     }
                 }
             }
+            Text(
+                "Still damp? Still moist logs a check and gives the next watering one more day.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp),
+            )
 
             Text("Care history", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
             if (ui.events.isEmpty()) {
@@ -238,7 +244,7 @@ internal fun WhyThisScheduleCard(schedule: ScheduleResult, typicalIntervalDays: 
                 )
             }
             Text(
-                "Check with a finger first: if the top 2-3 cm is still damp, tap Still moist. It logs a check and asks again tomorrow.",
+                "Check with a finger first: if the top 2-3 cm is still damp, tap Still moist. It logs a check and gives the next watering one more day.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp),

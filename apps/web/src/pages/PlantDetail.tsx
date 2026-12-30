@@ -245,7 +245,7 @@ export default function PlantDetail() {
                 ))}
                 {waterAmount?.explanation.map((line) => <li key={line}>{line}</li>)}
                 {!plant.potSizeCm && <li>Add the pot size (Edit plant) for a more accurate amount.</li>}
-                <li>Check with a finger first: if the top 2–3 cm is still damp, tap "Still moist" on the home screen.</li>
+                <li>Check with a finger first: if the top 2–3 cm is still damp, tap "Still moist". It logs a check and gives the next watering one more day.</li>
               </ul>
             </details>
           )}
@@ -293,6 +293,7 @@ export default function PlantDetail() {
             </button>
           ))}
         </div>
+        <p className="muted care-hint">Still damp? Still moist logs a check and gives the next watering one more day.</p>
         {repotting && (
           <RepotForm
             current={plant.potSizeCm}

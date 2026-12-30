@@ -141,8 +141,16 @@ fun waterVerb(potType: String): String = if (potType == "glass") "Refresh water"
 /** Care event logged when the soil was checked and still damp; not a watering. */
 const val MOIST_CHECK = "moist_check"
 
-/** "Still moist" logs a check, not a watering, and asks again tomorrow. */
-fun stillMoistNextAt(now: Instant): Instant = now.plus(1, java.time.temporal.ChronoUnit.DAYS)
+/**
+ * "Still moist" logs a check, not a watering, and adds one more day to whichever
+ * is later: the check itself or the watering date already planned. A plant due
+ * today or overdue is checked again tomorrow; one planned for later moves back
+ * one day instead of jumping forward.
+ */
+fun stillMoistNextAt(planned: Instant?, checkedAt: Instant): Instant {
+    val base = if (planned != null && planned.isAfter(checkedAt)) planned else checkedAt
+    return base.plus(1, java.time.temporal.ChronoUnit.DAYS)
+}
 
 /** Display label for a care event in the diary. */
 fun careEventLabel(type: String): String = when (type) {

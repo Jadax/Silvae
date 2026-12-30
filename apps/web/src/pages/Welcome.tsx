@@ -18,7 +18,7 @@ function friendlyAuthError(err: unknown): string {
  * chrome, whenever there's no signed-in account.
  */
 export default function Welcome() {
-  const { signUp, signIn, signInGoogle, notice, dismissNotice } = useAuth();
+  const { signUp, signIn, signInGoogle, continueAsGuest, notice, dismissNotice } = useAuth();
   const [mode, setMode] = useState<"signup" | "signin">("signup");
 
   // Coming back from Google with an existing password account: point them at sign-in.
@@ -134,6 +134,15 @@ export default function Welcome() {
         <button className="btn secondary" onClick={() => void withGoogle()} disabled={googleBusy}>
           {googleBusy ? "Please wait..." : "Continue with Google"}
         </button>
+
+        <div className="auth-divider"><span>or</span></div>
+
+        <button className="btn secondary" type="button" onClick={continueAsGuest}>
+          Try it without an account
+        </button>
+        <p className="muted auth-guest-note">
+          Start with your first plant. Your garden stays on this device until you sign in.
+        </p>
 
         <p className="muted auth-switch">
           {mode === "signup" ? "Already have an account?" : "New here?"}{" "}

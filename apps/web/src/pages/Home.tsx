@@ -153,6 +153,7 @@ export default function Home() {
           <div className="section-heading">
             <div><span className="eyebrow">Today</span><h2>Water me first {'💧'}</h2></div>
           </div>
+          <p className="muted care-hint">Still damp? Tap Still moist and it gets one more day.</p>
           <div className="today-list">
             {due.map((plant) => {
               const species = speciesBySlug(plant.speciesSlug);
@@ -172,7 +173,7 @@ export default function Home() {
                     {plant.potType !== "glass" && (
                       <button
                         className="btn secondary"
-                        title="Soil still damp? We'll remind you again tomorrow."
+                        title="Soil still damp? It gets one more day before watering."
                         disabled={stillMoist.isPending}
                         onClick={() => void stillMoist.mutate(plant)}
                       >

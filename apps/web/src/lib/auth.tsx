@@ -35,6 +35,24 @@ import {
 } from "./repo";
 
 const OWNER_KEY = "silvae-device-owner";
+const GUEST_KEY = "silvae-guest-mode";
+
+function readGuest(): boolean {
+  try {
+    return localStorage.getItem(GUEST_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeGuest(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(GUEST_KEY, "1");
+    else localStorage.removeItem(GUEST_KEY);
+  } catch {
+    // storage blocked; guest mode just won't survive a reload
+  }
+}
 
 /** Thrown by signOutUser when edits made offline still haven't reached the cloud. */
 export class UnsyncedChangesError extends Error {
@@ -65,9 +83,9 @@ async function claimDevice(uid: string): Promise<void> {
 
 /**
  * Registration/sign-in gate. Rendered full-screen whenever there's no
- * signed-in account.
+ * signed-in account and the person hasn't chosen to try without one.
  */
-type AuthStatus = "local" | "loading" | "signed-out" | "signed-in";
+type AuthStatus = "local" | "guest" | "loading" | "signed-out" | "signed-in";
 
 interface AuthContextValue {
   status: AuthStatus;
@@ -79,6 +97,10 @@ interface AuthContextValue {
   deleteAccount: () => Promise<void>;
   /** Rejects with UnsyncedChangesError unless `force` when offline edits are still queued. */
   signOutUser: (opts?: { force?: boolean }) => Promise<void>;
+  /** Try the app without an account; plants stay on this device until sign-in. */
+  continueAsGuest: () => void;
+  /** Leave guest mode and show the sign-in screen. Local plants are kept. */
+  leaveGuest: () => void;
   /** Message to show on the sign-in screen (e.g. Google account needs linking). */
   notice: string | null;
   dismissNotice: () => void;
@@ -89,7 +111,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Without Firebase the app runs local-only: no accounts, no cloud sync.
   const [status, setStatus] = useState<AuthStatus>(
-    isFirebaseConfigured ? "loading" : "local",
+    !isFirebaseConfigured ? "local" : readGuest() ? "guest" : "loading",
   );
   const [user, setUser] = useState<User | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -139,9 +161,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       if (!u) {
         setUid(undefined);
-        setStatus("signed-out");
+        setStatus(readGuest() ? "guest" : "signed-out");
         return;
       }
+      writeGuest(false);
       void (async () => {
         await claimDevice(u.uid);
         if (mine !== generation) return;
@@ -211,12 +234,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (unsynced > 0 && !opts?.force) throw new UnsyncedChangesError(unsynced);
         await signOut(auth);
         await wipeLocalData();
+        writeGuest(false);
         try {
           localStorage.removeItem(OWNER_KEY);
         } catch {
           // ignore
         }
         queryClient.clear();
+      },
+      continueAsGuest: () => {
+        if (!isFirebaseConfigured) return;
+        writeGuest(true);
+        setUid(undefined);
+        setStatus("guest");
+      },
+      leaveGuest: () => {
+        writeGuest(false);
+        setStatus("signed-out");
       },
       notice,
       dismissNotice: () => setNotice(null),

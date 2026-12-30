@@ -245,6 +245,8 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .action-section h2, .history-section h2 { margin: 0; font-size: 1.5rem; }
 .care-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
 .care-actions .btn { text-transform: capitalize; }
+.care-hint { margin: .5rem 0 0; font-size: .86rem; }
+.today-section .care-hint { margin: -.25rem 0 .9rem; }
 .timeline { display: grid; gap: .65rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .timeline li { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: .8rem; padding: .85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .timeline li > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--surface-soft); }
@@ -482,6 +484,7 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .auth-divider { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .auth-switch { text-align: center; margin: 0; }
+.auth-guest-note { text-align: center; margin: -.35rem 0 0; font-size: .86rem; }
 .auth-loading { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }
 
 .password-field { position: relative; display: flex; }

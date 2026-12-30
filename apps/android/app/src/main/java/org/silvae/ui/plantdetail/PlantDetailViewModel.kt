@@ -53,9 +53,7 @@ class PlantDetailViewModel @Inject constructor(
         envFlow,
     ) { plant, events, species, outdoorTemp, env ->
         val lastWaterAt = events.firstOrNull { it.type == "water" }?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        val lastCheckAt = events.firstOrNull { it.type == MOIST_CHECK }?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        val base = if (lastCheckAt != null && (lastWaterAt == null || lastCheckAt.isAfter(lastWaterAt))) lastCheckAt
-            else lastWaterAt ?: plant?.plantedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.now()
+        val base = lastWaterAt ?: plant?.plantedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.now()
         val schedule = if (plant != null && species != null) {
             nextWaterAt(species, plant.potType, plant.potSizeCm, plant.soilType, plant.locationType, env, base)
         } else null
@@ -81,13 +79,14 @@ class PlantDetailViewModel @Inject constructor(
         }
     }
 
-    /** "Still moist": log a check on this plant only and move its reminder to tomorrow. */
+    /** "Still moist": log a check on this plant only and give the next watering one more day. */
     fun stillMoist() {
         viewModelScope.launch {
             val plant = ui.value.plant ?: return@launch
             val now = Instant.now()
+            val planned = plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
             repo.logCareEventAt(plant.id, MOIST_CHECK, now)
-            repo.savePlant(plant.copy(nextWaterAt = stillMoistNextAt(now).toString()))
+            repo.savePlant(plant.copy(nextWaterAt = stillMoistNextAt(planned, now).toString()))
         }
     }
 
@@ -112,13 +111,16 @@ class PlantDetailViewModel @Inject constructor(
         val species = catalog.bySlug(plant.speciesSlug)
         val lastWaterAt = repo.lastCare(plant.id, "water")?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
         val lastCheckAt = repo.lastCare(plant.id, MOIST_CHECK)?.at?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        val next = when {
-            lastCheckAt != null && (lastWaterAt == null || lastCheckAt.isAfter(lastWaterAt)) -> stillMoistNextAt(lastCheckAt)
-            species != null -> {
-                val lastAt = lastWaterAt ?: plant.plantedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.now()
-                nextWaterAt(species, plant.potType, plant.potSizeCm, plant.soilType, plant.locationType, envRepository.envFor(plant.locationType), lastAt).nextAt
-            }
-            else -> (lastWaterAt ?: Instant.now()).plus(7, java.time.temporal.ChronoUnit.DAYS)
+        val lastAt = lastWaterAt ?: plant.plantedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.now()
+        val planned = if (species != null) {
+            nextWaterAt(species, plant.potType, plant.potSizeCm, plant.soilType, plant.locationType, envRepository.envFor(plant.locationType), lastAt).nextAt
+        } else {
+            lastAt.plus(7, java.time.temporal.ChronoUnit.DAYS)
+        }
+        val next = if (lastCheckAt != null && (lastWaterAt == null || lastCheckAt.isAfter(lastWaterAt))) {
+            stillMoistNextAt(planned, lastCheckAt)
+        } else {
+            planned
         }
         repo.savePlant(plant.copy(nextWaterAt = next.toString()))
     }

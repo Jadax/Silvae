@@ -50,7 +50,7 @@ describe("care schedule", () => {
     expect(waterStatusLabel(new Date(Date.now() + 3 * DAY), "Refresh water").label).toMatch(/^Refresh water in/);
   });
 
-  it("still moist moves only that plant's reminder to tomorrow", () => {
+  it("still moist on a due plant moves only its reminder to tomorrow", () => {
     const now = new Date("2026-12-30T10:00:00.000Z");
     const terracotta = { ...plant, id: "a", potType: "terracotta" as const, nextWaterAt: "2026-12-30T08:00:00.000Z" };
     const plastic = { ...plant, id: "b", potType: "plastic" as const, nextWaterAt: "2026-12-30T08:00:00.000Z" };
@@ -60,13 +60,26 @@ describe("care schedule", () => {
     expect(waterStatusLabel(checked.nextWaterAt).label).toBe("Water tomorrow");
   });
 
+  it("still moist on a plant due later moves its next watering back one day, not earlier", () => {
+    const now = new Date("2026-12-30T10:00:00.000Z");
+    const planned = { ...plant, nextWaterAt: "2027-01-01T08:00:00.000Z" };
+    expect(applyStillMoist(planned, now).nextWaterAt).toBe("2027-01-02T08:00:00.000Z");
+  });
+
   it("reschedules from a still moist check when it is newer than the last watering", () => {
     const water = ev("water", "2026-03-29T12:00:00.000Z");
     const check = ev("moist_check", "2026-03-30T12:00:00.000Z");
-    expect(new Date(rescheduleWater(plant, species, env, [water, check]).nextWaterAt!).toISOString()).toBe("2026-03-31T12:00:00.000Z");
+    // Next watering from the 29th falls on 5 April; a still damp check adds one day.
+    expect(new Date(rescheduleWater(plant, species, env, [water, check]).nextWaterAt!).toISOString()).toBe("2026-04-06T12:00:00.000Z");
     // A later watering still wins over the earlier check.
     const watered = ev("water", "2026-03-30T18:00:00.000Z");
     expect(new Date(rescheduleWater(plant, species, env, [check, watered]).nextWaterAt!).toISOString().slice(0, 10)).toBe("2026-04-06");
+  });
+
+  it("a still moist check on the due day asks again tomorrow, even when overdue", () => {
+    const water = ev("water", "2026-03-20T12:00:00.000Z");
+    const check = ev("moist_check", "2026-03-30T12:00:00.000Z");
+    expect(new Date(rescheduleWater(plant, species, env, [water, check]).nextWaterAt!).toISOString()).toBe("2026-03-31T12:00:00.000Z");
   });
 
   it("shows watered and checked side by side on garden cards", () => {

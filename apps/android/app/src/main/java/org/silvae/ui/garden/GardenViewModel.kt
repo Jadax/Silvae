@@ -52,12 +52,13 @@ class GardenViewModel @Inject constructor(
         }
     }
 
-    /** "Still moist": log a check on this plant only and ask again tomorrow. */
+    /** "Still moist": log a check on this plant only and give the next watering one more day. */
     fun stillMoist(plant: PlantEntity) {
         viewModelScope.launch {
             val now = Instant.now()
+            val planned = plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
             repo.logCareEventAt(plant.id, MOIST_CHECK, now)
-            repo.savePlant(plant.copy(nextWaterAt = stillMoistNextAt(now).toString()))
+            repo.savePlant(plant.copy(nextWaterAt = stillMoistNextAt(planned, now).toString()))
         }
     }
 }

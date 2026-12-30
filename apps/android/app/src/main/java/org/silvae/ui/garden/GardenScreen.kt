@@ -91,6 +91,14 @@ fun GardenScreen(
         } else {
             val notes = remember(plants, recentCare) { recentCareNotes(plants, recentCare) }
             LazyColumn(modifier = Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    Text(
+                        "Still damp? Still moist gives the next watering one more day.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
                 items(plants, key = { it.id }) { plant ->
                     PlantRow(
                         plant = plant,

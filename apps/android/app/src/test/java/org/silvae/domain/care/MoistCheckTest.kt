@@ -12,8 +12,15 @@ class MoistCheckTest {
     private val now = Instant.parse("2026-12-30T10:00:00Z")
 
     @Test
-    fun `still moist sets the next reminder for tomorrow`() {
-        assertEquals("2026-12-31T10:00:00Z", stillMoistNextAt(now).toString())
+    fun `still moist adds one day to a due plant or a later planned date`() {
+        // Due today: check again tomorrow.
+        assertEquals("2026-12-31T10:00:00Z", stillMoistNextAt(now.minus(2, ChronoUnit.HOURS), now).toString())
+        assertEquals("2026-12-31T10:00:00Z", stillMoistNextAt(null, now).toString())
+        // Planned for 1 January: one more day means 2 January, never earlier.
+        val planned = Instant.parse("2027-01-01T08:00:00Z")
+        assertEquals("2027-01-02T08:00:00Z", stillMoistNextAt(planned, now).toString())
+        // Overdue: check again tomorrow.
+        assertEquals("2026-12-31T10:00:00Z", stillMoistNextAt(now.minus(5, ChronoUnit.DAYS), now).toString())
     }
 
     @Test
