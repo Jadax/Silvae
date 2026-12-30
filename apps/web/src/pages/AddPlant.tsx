@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { POT_TYPES, SOIL_TYPES } from "@silvae/core";
 import { addPlant, logCareEvent, savePlant } from "../lib/repo";
@@ -26,6 +27,7 @@ const STEPS = ["Photo & name", "What it is", "Its home", "Last care"];
 
 export default function AddPlant() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const saveSettings = useSaveSettings();
   const place = usePlace();
   const { data: weather } = useWeather();
@@ -160,6 +162,10 @@ export default function AddPlant() {
         await saveJournalPhoto(id, photoFile, { note });
       }
       await saveSettings.mutateAsync({ onboarded: true });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["plants"] }),
+        queryClient.invalidateQueries({ queryKey: ["latest-care"] }),
+      ]);
       navigate(`/plants/${id}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Couldn't save this plant. Please try again.");

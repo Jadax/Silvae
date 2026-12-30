@@ -3,7 +3,8 @@ import { UnsyncedChangesError, useAuth } from "../lib/auth";
 import SettingsPanel from "../components/SettingsPanel";
 
 export default function Account() {
-  const { user, signOutUser, deleteAccount } = useAuth();
+  const { status, user, signOutUser, deleteAccount } = useAuth();
+  const localOnly = status === "local";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -53,15 +54,18 @@ export default function Account() {
       <h1>Account</h1>
       <div className="card" style={{ maxWidth: 440 }}>
         <p>
-          <strong>{user?.displayName ?? user?.email}</strong>
+          <strong>{localOnly ? "This device" : user?.displayName ?? user?.email}</strong>
         </p>
         <p className="muted">
-          Your plants, care history, journal photos and preferences sync to every device you sign in on.
-          Your location stays on this device.
+          {localOnly
+            ? "Silvae is running offline in this browser. Your plants, care history and preferences stay on this device."
+            : "Your plants, care history, journal photos and preferences sync to every device you sign in on. Your location stays on this device."}
         </p>
-        <button className="btn secondary" disabled={busy} onClick={() => void signOutSafely()}>
-          {busy ? "Working..." : "Sign out"}
-        </button>
+        {!localOnly && (
+          <button className="btn secondary" disabled={busy} onClick={() => void signOutSafely()}>
+            {busy ? "Working..." : "Sign out"}
+          </button>
+        )}
         {message && <p className="form-error" role="alert">{message}</p>}
       </div>
       <div className="card" style={{ maxWidth: 440 }}>
@@ -93,13 +97,15 @@ export default function Account() {
         </a>
       </div>
       <SettingsPanel />
-      <div className="card" style={{ maxWidth: 440 }}>
-        <h2>Delete account and data</h2>
-        <p className="muted">Removes your account and everything you've added, on every device.</p>
-        <button className="delete-link" disabled={busy} onClick={() => void deleteEverything()}>
-          Delete my account
-        </button>
-      </div>
+      {!localOnly && (
+        <div className="card" style={{ maxWidth: 440 }}>
+          <h2>Delete account and data</h2>
+          <p className="muted">Removes your account and everything you've added, on every device.</p>
+          <button className="delete-link" disabled={busy} onClick={() => void deleteEverything()}>
+            Delete my account
+          </button>
+        </div>
+      )}
     </>
   );
 }

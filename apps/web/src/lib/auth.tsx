@@ -67,7 +67,7 @@ async function claimDevice(uid: string): Promise<void> {
  * Registration/sign-in gate. Rendered full-screen whenever there's no
  * signed-in account.
  */
-type AuthStatus = "unconfigured" | "loading" | "signed-out" | "signed-in";
+type AuthStatus = "local" | "loading" | "signed-out" | "signed-in";
 
 interface AuthContextValue {
   status: AuthStatus;
@@ -87,8 +87,9 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Without Firebase the app runs local-only: no accounts, no cloud sync.
   const [status, setStatus] = useState<AuthStatus>(
-    isFirebaseConfigured ? "loading" : "unconfigured",
+    isFirebaseConfigured ? "loading" : "local",
   );
   const [user, setUser] = useState<User | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

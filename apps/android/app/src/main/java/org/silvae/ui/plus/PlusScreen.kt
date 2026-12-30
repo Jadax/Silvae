@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.silvae.data.billing.PlusOffer
+import org.silvae.data.billing.PlusState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,8 +59,29 @@ fun PlusScreen(
     val context = LocalContext.current
     LaunchedEffect(Unit) { viewModel.open() }
 
+    PlusContent(
+        state = state,
+        modifier = Modifier.fillMaxSize().padding(padding),
+        onBack = onBack,
+        onOpenUrl = { url -> openUrl(context, url) },
+        onBuy = { option -> context.findActivity()?.let { viewModel.buy(it, option) } },
+        onRestore = viewModel::restore,
+        onClearMessage = viewModel::clearMessage,
+    )
+}
+
+@Composable
+internal fun PlusContent(
+    state: PlusState,
+    onBack: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+    onBuy: (String) -> Unit,
+    onRestore: () -> Unit,
+    onClearMessage: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp).verticalScroll(rememberScrollState()).imePadding(),
+        modifier = modifier.padding(horizontal = 18.dp).verticalScroll(rememberScrollState()).imePadding(),
     ) {
         TextButton(onClick = onBack) { Text("← Back") }
         Text("Silvae Plus", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
@@ -87,7 +109,7 @@ fun PlusScreen(
                 }
             }
             OutlinedButton(
-                onClick = { openUrl(context, SUBSCRIPTIONS_URL) },
+                onClick = { onOpenUrl(SUBSCRIPTIONS_URL) },
                 modifier = Modifier.padding(top = 12.dp),
             ) { Text("Manage subscription in Google Play") }
         } else {
@@ -121,7 +143,7 @@ fun PlusScreen(
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Text(message)
-                    TextButton(onClick = viewModel::clearMessage) { Text("Dismiss") }
+                    TextButton(onClick = onClearMessage) { Text("Dismiss") }
                 }
             }
         }
@@ -149,7 +171,7 @@ fun PlusScreen(
                     highlighted = true,
                     enabled = !state.busy,
                     busy = state.busy,
-                    onClick = { context.findActivity()?.let { viewModel.buy(it, "yearly") } },
+                    onClick = { onBuy("yearly") },
                 )
             }
             state.monthly?.let { offer ->
@@ -161,7 +183,7 @@ fun PlusScreen(
                     highlighted = false,
                     enabled = !state.busy,
                     busy = state.busy,
-                    onClick = { context.findActivity()?.let { viewModel.buy(it, "monthly") } },
+                    onClick = { onBuy("monthly") },
                 )
             }
             state.lifetime?.let { offer ->
@@ -173,15 +195,15 @@ fun PlusScreen(
                     highlighted = false,
                     enabled = !state.busy,
                     busy = state.busy,
-                    onClick = { context.findActivity()?.let { viewModel.buy(it, "lifetime") } },
+                    onClick = { onBuy("lifetime") },
                 )
             }
             if (state.yearly != null || state.monthly != null || state.lifetime != null) {
-                TextButton(onClick = viewModel::restore, modifier = Modifier.padding(top = 6.dp)) {
+                TextButton(onClick = onRestore, modifier = Modifier.padding(top = 6.dp)) {
                     Text("Restore purchases")
                 }
             } else if (!state.loadingOffers) {
-                OutlinedButton(onClick = viewModel::restore, modifier = Modifier.padding(top = 12.dp)) {
+                OutlinedButton(onClick = onRestore, modifier = Modifier.padding(top = 12.dp)) {
                     Text("Retry / Restore purchases")
                 }
             }

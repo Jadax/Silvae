@@ -46,6 +46,7 @@ import org.silvae.data.local.entity.CareEventEntity
 import org.silvae.data.local.entity.PlantEntity
 import org.silvae.domain.care.MODIFIER_LABELS
 import org.silvae.domain.care.MOIST_CHECK
+import org.silvae.domain.care.ScheduleResult
 import org.silvae.domain.care.careEventLabel
 import org.silvae.domain.care.potWaterMl
 import org.silvae.domain.care.waterStatusLabel
@@ -120,33 +121,10 @@ fun PlantDetailScreen(
 
             if (plant.potType != "glass") {
                 ui.schedule?.let { schedule ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("Why this schedule?", fontWeight = FontWeight.Bold)
-                            Text(
-                                "Every ${Math.round(schedule.intervalDays)} days for this plant (typical for the species: ${Math.round(ui.species?.ideal?.waterIntervalDays ?: 0.0)} days)",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                            schedule.modifiers.forEach { m ->
-                                Text(
-                                    "${MODIFIER_LABELS[m.name] ?: m.name}: ${if (m.delta > 0) "+" else ""}${Math.round(m.delta * 100)}%",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 13.sp,
-                                )
-                            }
-                            Text(
-                                "Check with a finger first: if the top 2-3 cm is still damp, tap Still moist. It logs a check and asks again tomorrow.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                    }
+                    WhyThisScheduleCard(
+                        schedule = schedule,
+                        typicalIntervalDays = ui.species?.ideal?.waterIntervalDays,
+                    )
                 }
             }
 
@@ -235,6 +213,37 @@ fun PlantDetailScreen(
             },
             dismissButton = { TextButton(onClick = { pendingDeleteEvent = null }) { Text("Cancel") } },
         )
+    }
+}
+
+@Composable
+internal fun WhyThisScheduleCard(schedule: ScheduleResult, typicalIntervalDays: Double?) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Why this schedule?", fontWeight = FontWeight.Bold)
+            Text(
+                "Every ${Math.round(schedule.intervalDays)} days for this plant (typical for the species: ${Math.round(typicalIntervalDays ?: 0.0)} days)",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            schedule.modifiers.forEach { m ->
+                Text(
+                    "${MODIFIER_LABELS[m.name] ?: m.name}: ${if (m.delta > 0) "+" else ""}${Math.round(m.delta * 100)}%",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                )
+            }
+            Text(
+                "Check with a finger first: if the top 2-3 cm is still damp, tap Still moist. It logs a check and asks again tomorrow.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 

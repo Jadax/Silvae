@@ -106,7 +106,7 @@ fun GardenScreen(
 }
 
 @Composable
-private fun PlantRow(
+internal fun PlantRow(
     plant: PlantEntity,
     note: String?,
     onOpen: (String) -> Unit,
@@ -149,7 +149,7 @@ private fun PlantRow(
 }
 
 /** Latest watering or still-moist check per plant, shown only when it happened today. */
-private fun recentCareNotes(plants: List<PlantEntity>, events: List<CareEventEntity>): Map<String, String> {
+internal fun recentCareNotes(plants: List<PlantEntity>, events: List<CareEventEntity>): Map<String, String> {
     val potTypes = plants.associate { it.id to it.potType }
     val latest = mutableMapOf<String, CareEventEntity>()
     for (e in events) {

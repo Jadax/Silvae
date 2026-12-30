@@ -35,6 +35,35 @@ jobs:
       - name: Validate seed data
         run: pnpm data:validate
 
+  web-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build shared core declarations
+        run: pnpm --filter @silvae/core build
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+      - name: Install Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: Offline PWA smoke test
+        run: pnpm --filter @silvae/web test:e2e
+      - name: Lighthouse PWA check
+        run: pnpm --filter @silvae/web lighthouse
+
   android:
     runs-on: ubuntu-latest
     steps:
