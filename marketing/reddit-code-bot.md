@@ -57,6 +57,19 @@ The repo has the code (`scripts/reddit_code_bot.py`) and this note. No codes, to
 passwords are in git. The bot does not store a Reddit password or cookie: it uses the Chrome
 session that is already logged in.
 
+Backups and company accounts (set up 30 Dec 2026):
+
+- `C:\Users\Tushant\Documents\Astraiva` syncs one way to the company Google Drive
+  (`astraiva.apps@gmail.com`) folder `My Drive/Astraiva` through rclone every 30 minutes (task
+  `Astraiva Vault Backup`, log at `%LOCALAPPDATA%\Astraiva\drive-backup.log`). Codes, ledgers and
+  tester reports stay out of the public repo and still get backed up.
+- Support mail goes to astraiva.apps@gmail.com with Gmail labels `App/Silvae`, `App/LinguaTomo`,
+  `App/SnapSquish`, `Testers`, `Bug`, `Fixed`, `Money` and matching filters.
+- Bugs, tester reports and launch tasks are tracked in the private GitHub repo
+  `https://github.com/Jadax/astraiva-hq` (issues only, no codes or tester emails). Tester replies
+  from Reddit are also captured automatically in `Documents\Astraiva\hq\tester-reports`.
+- One screen for codes, bots and open tester reports: `python Documents\Astraiva\hq\status.py`.
+
 ## How it is scheduled
 
 A Windows scheduled task called **Silvae Reddit Code Bot** runs one pass every 5 minutes while
