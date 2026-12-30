@@ -48,11 +48,16 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
   - Get Indie Apps: https://getindieapps.com/app/silvae-plant-care-and-id (Education/Lifestyle listing, free).
   - Bentavo: https://bentavo.com/app/android/org.silvae (Lifestyle, free listing; paid Featured skipped).
 - **Reddit bot safety fix**: the shared Reddit account made the Silvae bot treat a message about
-  LinguaTomo lessons as a Silvae code request (u/AnoncracyHQ, 30 Dec). One code is reserved as
-  "uncertain" in `silvae-reddit-ledger.json`; the tester later said they would ignore it. Classifier now
-  rejects "no code needed" and "no need" replies, ignores messages about other apps (LinguaTomo,
-  Japanese lessons, SnapSquish) unless Silvae or plant words are present, and the scheduled task was
-  re-enabled. `python scripts/reddit_code_bot.py --selftest` passes.
+  LinguaTomo lessons as a Silvae code request (u/AnoncracyHQ, 30 Dec). The code did go out at 14:36 in
+  that chat before the fix; the ledger record is marked sent, the code stays used, and the tester said
+  they would ignore both codes that reached them by mistake. Verification now checks the code itself
+  (commit `cbc4f20`), classifier rejects "no code needed" and "no need" replies, ignores messages about
+  other apps (LinguaTomo, Japanese lessons, SnapSquish) in chat unless Silvae or plant words are
+  present, and the scheduled task is re-enabled. `python scripts/reddit_code_bot.py --selftest` passes.
+- **Anoncracy post live (30 Dec)**: Silvae maker post in a/indiedev on anoncracy.com (small federated
+  Reddit alternative): https://anoncracy.com/a/indiedev/comments/fx/silvae_a_free_plant_care_app_with_no_ads_would_love_feedback_on_the_watering_plans
+  Asks for feedback on the watering plan and first run, offers a tester code by message. Copy saved in
+  `marketing/launch-kit.md`. Check replies and Anoncracy messages when you post.
 - **Shared feedback/error log**: `C:\Users\Tushant\Documents\Astraiva\feedback-log.md` (central, with CSV).
 - **Pricing check**: current plans are R49/month, R299/year and R599 lifetime in the pricing research.
   Play Console shows local prices including tax (for example ZAR 55.99/month). Competitor check:

@@ -199,6 +199,25 @@ Free listings only. Write a unique blurb for each (do not paste the same text ev
 - Indie Hackers, r/AndroidApps, r/androidapps, Android Authority app showcases (only where rules
   allow).
 
+### Anoncracy
+
+https://anoncracy.com is a small federated Reddit alternative with elected moderators and a friendly
+a/indiedev community (about 15 members). Use the same `jadax` account. It is a feedback channel, not
+reach: one honest maker post per project, a real question at the end, no copy-paste from Reddit and no
+vote asks. Check the post and `/messages` for replies.
+
+Posted 30 Dec 2026 in a/indiedev:
+https://anoncracy.com/a/indiedev/comments/fx/silvae_a_free_plant_care_app_with_no_ads_would_love_feedback_on_the_watering_plans
+
+Title: "Silvae: a free plant care app with no ads, would love feedback on the watering plans"
+
+Body opening: "Hey makers. I posted about my Japanese app earlier, and I also have a plant care app
+I've been working on. It's called Silvae and it's free on Android and the web." It then explains the
+pot/soil/season/weather watering plan, the 400 species library, Plant Doctor, photo ID (5 free a
+month), journal and reminders, says Plus is optional for unlimited photo IDs, asks two specific
+questions (does the watering plan make sense, what's confusing on first run), and offers a free
+lifetime tester code by message.
+
 ## Creator and plant shop outreach
 
 Subject: Free plant care app for your community (no ads, no catch)
