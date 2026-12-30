@@ -42,3 +42,7 @@ Thumbs.db
 # ML artifacts (large, regenerable)
 ml/models/*.tflite
 ml/models/*.gguf
+
+# Python
+__pycache__/
+*.pyc
