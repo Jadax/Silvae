@@ -157,7 +157,9 @@ _NO_CODE = re.compile(
 # requests when they mention plants or Silvae. Comments on our Silvae posts do not need this.
 _SILVAE_CONTEXT = re.compile(
     r"\b(silvae|plant|plants|leaf|leaves|watering|water|soil|pot|pots|garden|gardening|"
-    r"photo\s*id|plant\s*id|identify|identification|doctor|grow|growing|houseplant|houseplants)\b",
+    r"photo\s*id|plant\s*id|identify|identification|doctor|grow|growing|houseplant|houseplants|"
+    r"monstera|pothos|succulent|succulents|cactus|fern|orchid|aloe|philodendron|calathea|"
+    r"dracaena|ficus|snake\s?plant|peace\s?lily|ZZ\s?plant)\b",
     re.I,
 )
 
@@ -1054,7 +1056,8 @@ def run_pass(args: argparse.Namespace) -> int:
                         return 3
 
                     text = build_code_message(code, req.username)
-                    marker = "Silvae Plus code"
+                    # Verify with the code itself: it is unique and always in the message body.
+                    marker = code
                     record = {
                         "username": req.username,
                         "code": code,
@@ -1260,12 +1263,26 @@ def run_selftest() -> int:
         ("The app crashed when I opened the journal on Android 14", False),
         ("", False),
         ("I sent you a DM", False),
+        ("Thanks for fixing all three lessons! No Plus code needed.", False),
+        ("I don't need a code, just wanted to say the app is great", False),
     ]
     bad = 0
     for text, want in cases:
         got = is_code_request(text)
         if got != want:
             print(f"FAIL classify {text!r}: got {got}, want {want}")
+            bad += 1
+    # Chat DMs need Silvae or plant words, because the Reddit account is shared by three apps.
+    context_cases = [
+        ("can I get a code for my monstera?", True),
+        ("code please", False),
+        ("No Plus code needed. Thanks for fixing the Japanese lessons.", False),
+        ("loving the plant watering reminders, any promo codes left?", True),
+    ]
+    for text, want in context_cases:
+        got = is_code_request(text, need_context=True)
+        if got != want:
+            print(f"FAIL chat context {text!r}: got {got}, want {want}")
             bad += 1
     for i, msg in enumerate(CODE_MESSAGES):
         if "\u2014" in msg or "\u2013" in msg:
