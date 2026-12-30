@@ -126,7 +126,12 @@ Body:
 ## YouTube Shorts
 
 Channel: @AstraivaApps. Vertical 1080x1920, 20 to 45 seconds, captions burned in.
-See `scripts/make_demo_video.py` for the generator. Suggested titles:
+See `scripts/make_demo_video_silvae.py` for the generator (output in `marketing/demo/`).
+
+Published 30 Dec 2026: "Water the right plant on the right day #shorts"
+https://youtube.com/shorts/be0XpC5yNSY (26 s, from the real 0.6.1 screens).
+
+Next titles:
 
 - "Never forget to water your plants again #shorts"
 - "This plant app checks the weather before it reminds you"

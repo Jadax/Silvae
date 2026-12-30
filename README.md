@@ -54,6 +54,8 @@ Open `apps/android` in Android Studio (minSdk 26).
 - `marketing/launch-kit.md`, `marketing/growth-playbook-2026-12-30.md`, `marketing/seo-keywords-2026-12-30.md`, `marketing/pricing-research-2026-12-30.md`
 - Free web tools and guides on astraiva.app: `guides/how-often-to-water-houseplants.html`, `tools/pet-safe-plants.html` (generators in `scripts/make_water_guide.py`, `scripts/make_pet_safe_tool.py`)
 - Store graphics: `scripts/make_store_screenshots.py` (raw screens in `apps/android/store-assets/screens-v0.6.1/`, framed output in `marketing-v0.6.1/`)
+- Demo Short: `scripts/make_demo_video_silvae.py` -> `marketing/demo/silvae_demo_25s_vertical.mp4` (published on @AstraivaApps: https://youtube.com/shorts/be0XpC5yNSY)
+- Play promo codes: 50 one-time codes for `silvae_plus_lifetime` (kept outside the repo, never commit the CSV)
 
 ## License
 

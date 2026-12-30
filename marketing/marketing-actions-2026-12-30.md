@@ -24,12 +24,14 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
 
 - 0.6.1 release notes: see `apps/android/store-assets/text/whats_new.txt` (292 chars).
 - Video field: not updated (no Silvae video published yet).
-- Promo codes: see Play Console > Monetise > Promo codes if created. Never paste the full list in public.
+- Promo codes: 50 one-time codes for `silvae_plus_lifetime` created (promotion "Silvae Plus Lifetime launch codes", ID 132035040), redeemable 31 Dec 2026 10:27 to 28 Feb 2027 23:00. The CSV is kept outside the repo at `C:\Users\Tushant\Documents\Astraiva\promo-codes\silvae-plus-lifetime-launch-2026-12-31.csv`. Never paste the full list in public; share one code per person.
+- 0.6.1 (versionCode 12) production release and new store screenshots submitted for review on 30 Dec 2026.
+- Demo Short published on @AstraivaApps: "Water the right plant on the right day #shorts"
+  (https://youtube.com/shorts/be0XpC5yNSY, 26 s, 1080x1920, built by `scripts/make_demo_video_silvae.py`
+  from the real 0.6.1 screens). Linked from the Astraiva product page.
 
 ## Still to do (needs accounts or a real phone)
 
-- Upload the demo Short to @AstraivaApps (video file is built by `scripts/make_demo_video_silvae.py`).
 - Post the launch kit copy to Product Hunt, r/AndroidApps, r/SideProject and LinkedIn in the next 7
   days (copy in `marketing/launch-kit.md`).
 - Real-device Silvae Plus purchase test with the licence-tester account.
-- Create lifetime promo codes if the Play Console promo-code flow is available for the product.

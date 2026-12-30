@@ -64,6 +64,9 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   pricing research, actions log). Play listing has new framed screenshots
   (apps/android/store-assets/marketing-v0.6.1/). Astraiva website has new Silvae hero images, a
   watering guide and a free pet-safe plant checker.
+- 50 one-time promo codes for Silvae Plus Lifetime were created in Play Console (scheduled
+  31 Dec 2026 to 28 Feb 2027); the CSV is kept outside the repo. A 26 second demo Short from the
+  real 0.6.1 screens is live on @AstraivaApps (https://youtube.com/shorts/be0XpC5yNSY).
 
 ## What works now
 
