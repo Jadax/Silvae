@@ -2,6 +2,10 @@
 
 Plant care platform: web PWA (reference implementation) + native Android. A free account keeps your plants and care history safe and synced across devices. Core care is free for everyone, with no ads and no data selling. An optional **Silvae Plus** plan (Google Play subscription or one-time lifetime purchase) unlocks unlimited photo IDs.
 
+[Google Play](https://play.google.com/store/apps/details?id=org.silvae) · [Web app](https://silvae.vercel.app) · [Website and guides](https://astraiva.app/apps/silvae.html) · [26 second demo](https://youtube.com/shorts/be0XpC5yNSY)
+
+![Silvae garden screen](apps/android/store-assets/marketing-v0.6.1/01_garden_never_forget.png)
+
 ## Monetisation guardrails
 
 - Free core: watering and feeding plans, care history, growth journal, 400-species library, symptom checklist, reminders, weather. No ads. No data selling. Ever.
