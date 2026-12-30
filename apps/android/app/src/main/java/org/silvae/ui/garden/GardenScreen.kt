@@ -19,10 +19,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +32,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import org.silvae.data.local.entity.CareEventEntity
 import org.silvae.data.local.entity.PlantEntity
+import org.silvae.domain.care.MOIST_CHECK
+import org.silvae.domain.care.todayCareNote
 import org.silvae.domain.care.waterStatusLabel
 import org.silvae.domain.care.waterVerb
 import java.time.Instant
@@ -43,6 +48,7 @@ fun GardenScreen(
     viewModel: GardenViewModel = hiltViewModel(),
 ) {
     val plants by viewModel.plants.collectAsState()
+    val recentCare by viewModel.recentCare.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
         Card(
@@ -83,9 +89,16 @@ fun GardenScreen(
                 )
             }
         } else {
+            val notes = remember(plants, recentCare) { recentCareNotes(plants, recentCare) }
             LazyColumn(modifier = Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(plants, key = { it.id }) { plant ->
-                    PlantRow(plant, onOpenPlant, onWaterNow = { viewModel.waterNow(plant) })
+                    PlantRow(
+                        plant = plant,
+                        note = notes[plant.id],
+                        onOpen = onOpenPlant,
+                        onWaterNow = { viewModel.waterNow(plant) },
+                        onStillMoist = { viewModel.stillMoist(plant) },
+                    )
                 }
             }
         }
@@ -93,8 +106,15 @@ fun GardenScreen(
 }
 
 @Composable
-private fun PlantRow(plant: PlantEntity, onOpen: (String) -> Unit, onWaterNow: () -> Unit) {
+private fun PlantRow(
+    plant: PlantEntity,
+    note: String?,
+    onOpen: (String) -> Unit,
+    onWaterNow: () -> Unit,
+    onStillMoist: () -> Unit,
+) {
     val status = waterStatusLabel(plant.nextWaterAt?.let { runCatching { Instant.parse(it) }.getOrNull() }, waterVerb(plant.potType))
+    val due = status.days != null && status.days <= 0
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -110,10 +130,35 @@ private fun PlantRow(plant: PlantEntity, onOpen: (String) -> Unit, onWaterNow: (
             ) {
                 Text(plant.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text(status.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                note?.let {
+                    Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
-            OutlinedButton(onClick = onWaterNow) {
-                Text(if (plant.potType == "glass") "💧 Refresh" else "💧 Water")
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedButton(onClick = onWaterNow) {
+                    Text(if (plant.potType == "glass") "💧 Refresh" else "💧 Water")
+                }
+                if (due && plant.potType != "glass") {
+                    TextButton(onClick = onStillMoist) {
+                        Text("Still moist", maxLines = 1, softWrap = false)
+                    }
+                }
             }
         }
     }
+}
+
+/** Latest watering or still-moist check per plant, shown only when it happened today. */
+private fun recentCareNotes(plants: List<PlantEntity>, events: List<CareEventEntity>): Map<String, String> {
+    val potTypes = plants.associate { it.id to it.potType }
+    val latest = mutableMapOf<String, CareEventEntity>()
+    for (e in events) {
+        if (e.type != "water" && e.type != MOIST_CHECK) continue
+        val cur = latest[e.plantId]
+        if (cur == null || e.at > cur.at) latest[e.plantId] = e
+    }
+    return latest.mapNotNull { (id, e) ->
+        val note = todayCareNote(e.type, e.at, potTypes[id] ?: "plastic")
+        if (note != null) id to note else null
+    }.toMap()
 }

@@ -35,7 +35,7 @@ import { useWeather } from "../hooks/useWeather";
 import { usePlace, useSettings } from "../lib/settings";
 import type { PlantPhoto, PlantRow } from "../lib/db";
 
-const LOGGABLE: CareEventType[] = ["water", "fertilize", "mist", "repot", "prune", "rotate", "clean"];
+const LOGGABLE: CareEventType[] = ["water", "moist_check", "fertilize", "mist", "repot", "prune", "rotate", "clean"];
 
 export default function PlantDetail() {
   const { id = "" } = useParams();
@@ -76,7 +76,7 @@ export default function PlantDetail() {
       if (!plant) return;
       await logCareEvent({ id: crypto.randomUUID(), plantId: plant.id, type, at: careMoment(careDate).toISOString() });
       const updated = type === "repot" && potSizeCm ? { ...plant, potSizeCm } : plant;
-      if (type === "water" || type === "repot") await reschedule(updated);
+      if (type === "water" || type === "repot" || type === "moist_check") await reschedule(updated);
     },
     onSuccess: () => {
       setRepotting(false);
@@ -88,7 +88,7 @@ export default function PlantDetail() {
     mutationFn: async (eventId: string) => {
       const removed = events.find((e) => e.id === eventId);
       await deleteCareEvent(eventId);
-      if (plant && removed?.type === "water") await reschedule(plant);
+      if (plant && (removed?.type === "water" || removed?.type === "moist_check")) await reschedule(plant);
     },
     onSuccess: refresh,
   });
@@ -289,7 +289,7 @@ export default function PlantDetail() {
               disabled={logEvent.isPending}
               onClick={() => (type === "repot" ? setRepotting(true) : void logEvent.mutate({ type }))}
             >
-              {careIcon(type)} {type === "water" ? verb.toLowerCase() : type}
+              {careIcon(type)} {type === "water" ? verb.toLowerCase() : type === "moist_check" ? "still moist" : type}
             </button>
           ))}
         </div>
@@ -312,9 +312,9 @@ export default function PlantDetail() {
             {events.map((event) => (
               <li key={event.id}>
                 <span aria-hidden>{careIcon(event.type)}</span>
-                <div><strong>{capitalize(event.type)}</strong>{event.note && <small>{event.note}</small>}</div>
+                <div><strong>{eventLabel(event.type)}</strong>{event.note && <small>{event.note}</small>}</div>
                 <time dateTime={event.at}>{formatShortDate(new Date(event.at))}</time>
-                <button className="timeline-delete" aria-label={`Delete ${event.type} on ${formatShortDate(new Date(event.at))}`} disabled={removeEvent.isPending} onClick={() => void removeEvent.mutate(event.id)}>✕</button>
+                <button className="timeline-delete" aria-label={`Delete ${eventLabel(event.type)} on ${formatShortDate(new Date(event.at))}`} disabled={removeEvent.isPending} onClick={() => void removeEvent.mutate(event.id)}>✕</button>
               </li>
             ))}
           </ol>
@@ -430,7 +430,11 @@ function EditPlantCard({ plant, saving, error, onSave }: { plant: PlantRow; savi
 }
 
 function careIcon(type: CareEventType): string {
-  return ({ water: "💧", mist: "💦", fertilize: "🌱", prune: "✂", rotate: "↻", clean: "✨", repot: "🪴", biostimulate: "🌿" })[type];
+  return ({ water: "💧", moist_check: "✔", mist: "💦", fertilize: "🌱", prune: "✂", rotate: "↻", clean: "✨", repot: "🪴", biostimulate: "🌿" })[type];
+}
+
+function eventLabel(type: CareEventType): string {
+  return type === "moist_check" ? "Checked, still damp" : capitalize(type);
 }
 
 type Health = { state: "busy" } | { state: "error"; message: string };

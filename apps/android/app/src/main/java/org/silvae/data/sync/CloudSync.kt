@@ -454,6 +454,6 @@ class CloudSync @Inject constructor(
 
     private companion object {
         const val OWNER_KEY = "device-owner"
-        val CARE_TYPES = setOf("water", "mist", "fertilize", "biostimulate", "repot", "prune", "rotate", "clean")
+        val CARE_TYPES = setOf("water", "moist_check", "mist", "fertilize", "biostimulate", "repot", "prune", "rotate", "clean")
     }
 }

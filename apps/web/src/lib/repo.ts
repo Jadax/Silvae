@@ -354,9 +354,17 @@ export async function careHistory(plantId: string, limit = 50): Promise<CareEven
 }
 
 /** Latest water and fertilize event per plant, for the Home "today" lists. */
-export async function latestCare(): Promise<{ water: Record<string, CareEventRow>; fertilize: Record<string, CareEventRow> }> {
-  const [water, fertilize] = await Promise.all([latestLocalCare("water"), latestLocalCare("fertilize")]);
-  return { water, fertilize };
+export async function latestCare(): Promise<{
+  water: Record<string, CareEventRow>;
+  fertilize: Record<string, CareEventRow>;
+  moist_check: Record<string, CareEventRow>;
+}> {
+  const [water, fertilize, moist_check] = await Promise.all([
+    latestLocalCare("water"),
+    latestLocalCare("fertilize"),
+    latestLocalCare("moist_check"),
+  ]);
+  return { water, fertilize, moist_check };
 }
 
 /** Preferences that follow the person between devices (location stays on-device). */

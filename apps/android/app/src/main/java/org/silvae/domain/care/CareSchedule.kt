@@ -137,3 +137,53 @@ fun waterStatusLabel(nextWaterAt: Instant?, verb: String = "Water"): WaterStatus
 
 /** "Water" for potted plants, "Refresh water" for plants growing in a glass of water. */
 fun waterVerb(potType: String): String = if (potType == "glass") "Refresh water" else "Water"
+
+/** Care event logged when the soil was checked and still damp; not a watering. */
+const val MOIST_CHECK = "moist_check"
+
+/** "Still moist" logs a check, not a watering, and asks again tomorrow. */
+fun stillMoistNextAt(now: Instant): Instant = now.plus(1, java.time.temporal.ChronoUnit.DAYS)
+
+/** Display label for a care event in the diary. */
+fun careEventLabel(type: String): String = when (type) {
+    MOIST_CHECK -> "Checked, still damp"
+    else -> type.replaceFirstChar { it.uppercase() }
+}
+
+/**
+ * A short line for a garden card after today's care: "Watered today" or
+ * "Checked today, still damp", so two pots never blur together.
+ */
+fun todayCareNote(type: String, at: String, potType: String, now: Instant = Instant.now()): String? {
+    val instant = runCatching { Instant.parse(at) }.getOrNull() ?: return null
+    val zone = java.time.ZoneId.systemDefault()
+    if (instant.atZone(zone).toLocalDate() != now.atZone(zone).toLocalDate()) return null
+    return when (type) {
+        "water" -> if (potType == "glass") "Refreshed today" else "Watered today"
+        MOIST_CHECK -> "Checked today, still damp"
+        else -> null
+    }
+}
+
+/** Plain-language reasons behind the watering interval, same keys as web MODIFIER_LABELS. */
+val MODIFIER_LABELS: Map<String, String> = mapOf(
+    "highLight" to "Bright light dries it faster",
+    "lowLight" to "Low light slows drying",
+    "terracottaPot" to "Terracotta wicks water away",
+    "selfWateringPot" to "Self-watering pot holds a reserve",
+    "wellDrainingSoil" to "Well-draining soil dries faster",
+    "retentiveSoil" to "Moisture-holding soil stays wet longer",
+    "smallPot" to "Small pot dries out quickly",
+    "smallishPot" to "Smaller pot dries a bit faster",
+    "largePot" to "Large pot holds more water",
+    "veryLargePot" to "Very large pot stays moist for longer",
+    "heat" to "Hot weather",
+    "warm" to "Warm weather",
+    "cold" to "Cool weather slows drying",
+    "lowHumidity" to "Dry air",
+    "highHumidity" to "Humid air",
+    "strongSun" to "Strong sun",
+    "fastGrowth" to "Growing fast this season",
+    "outdoorDormant" to "Outdoors and resting for winter",
+    "outdoorCool" to "Outdoors in cool weather",
+)

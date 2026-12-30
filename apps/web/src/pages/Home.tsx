@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { latestCare, listPlants, logCareEvent, savePlant } from "../lib/repo";
 import { speciesBySlug } from "../lib/seed";
-import { DAY, applyStillMoist, envForPlant, feedingPlan, rescheduleWater, waterStatusLabel, waterVerb } from "../lib/care";
+import { DAY, applyStillMoist, envForPlant, feedingPlan, rescheduleWater, todayCareNote, waterStatusLabel, waterVerb } from "../lib/care";
 import { usePlace, useSettings } from "../lib/settings";
 import { useWeather } from "../hooks/useWeather";
 import { currentSeason } from "../lib/weather";
@@ -13,7 +13,7 @@ function waterStatus(plant: PlantRow) {
   return waterStatusLabel(plant.nextWaterAt, waterVerb(plant));
 }
 
-export function PlantCard({ plant }: { plant: PlantRow }) {
+export function PlantCard({ plant, careNote }: { plant: PlantRow; careNote?: string }) {
   const species = speciesBySlug(plant.speciesSlug);
   const status = waterStatus(plant);
   const { data: settings } = useSettings();
@@ -29,6 +29,7 @@ export function PlantCard({ plant }: { plant: PlantRow }) {
         <div>
           <h2>{plant.name}</h2>
           <p>{species?.commonNames[0] ?? plant.speciesSlug}</p>
+          {careNote && <p className="care-note">{careNote}</p>}
         </div>
         <span className={`care-pill ${status.tone}`}><i />{status.label}</span>
       </div>
@@ -80,10 +81,11 @@ export default function Home() {
 
   const stillMoist = useMutation({
     mutationFn: async (plant: PlantRow) => {
-      const species = speciesBySlug(plant.speciesSlug);
-      const env = weather ? envForPlant(weather, plant.locationType, place?.lat) : undefined;
-      const last = lastWater(plant.id);
-      await savePlant(applyStillMoist(plant, species, env, last ? new Date(last.at) : new Date()));
+      const now = new Date();
+      // Log the check itself so the diary and the card show "Checked today, still damp",
+      // not a fake watering. Next reminder moves to tomorrow.
+      await logCareEvent({ id: crypto.randomUUID(), plantId: plant.id, type: "moist_check", at: now.toISOString() });
+      await savePlant(applyStillMoist(plant, now));
     },
     onSuccess: refresh,
   });
@@ -167,7 +169,16 @@ export default function Home() {
                   </div>
                   <div className="today-actions">
                     <button className={`btn ${justWatered === plant.id ? "popped" : ""}`} disabled={waterNow.isPending} onClick={() => void waterNow.mutate(plant)}>{justWatered === plant.id ? "✓ Done!" : plant.potType === "glass" ? "💧 Refreshed" : "💧 Watered"}</button>
-                    {plant.potType !== "glass" && <button className="btn secondary" disabled={stillMoist.isPending} onClick={() => void stillMoist.mutate(plant)}>Still moist</button>}
+                    {plant.potType !== "glass" && (
+                      <button
+                        className="btn secondary"
+                        title="Soil still damp? We'll remind you again tomorrow."
+                        disabled={stillMoist.isPending}
+                        onClick={() => void stillMoist.mutate(plant)}
+                      >
+                        Still moist
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -232,7 +243,19 @@ export default function Home() {
           <Link className="text-link" to="/discover">Or browse the plant library</Link>
         </div>
       ) : (
-        <div className="plant-grid">{sorted.map((plant) => <PlantCard key={plant.id} plant={plant} />)}</div>
+        <div className="plant-grid">
+          {sorted.map((plant) => (
+            <PlantCard
+              key={plant.id}
+              plant={plant}
+              careNote={todayCareNote({
+                waterAt: latest?.water[plant.id]?.at,
+                checkAt: latest?.moist_check[plant.id]?.at,
+                glass: plant.potType === "glass",
+              })}
+            />
+          ))}
+        </div>
       )}
 
       <section className="helper-grid" aria-label="Quick actions">

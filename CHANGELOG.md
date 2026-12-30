@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.2 - 2026-12-30
+
+A real soil check for "Still moist", clearer garden cards, and Android parity.
+
+- Tapping "Still moist" on one plant now logs a "Checked, still damp" entry in its care
+  history and moves only that plant's next reminder to tomorrow. It is no longer treated
+  as a watering or a skipped reminder.
+- Garden cards now show "Watered today" or "Checked today, still damp" (and "Refreshed
+  today" for plants growing in water), so two pots of the same plant stay easy to tell
+  apart after you care for them.
+- Android now has the same "Still moist" button on due plants in the garden list and on
+  the plant screen, along with a "Why this schedule?" breakdown that shows what pot type,
+  pot size, soil, light and weather change in the watering interval.
+- Web care history labels a soil check as "Checked, still damp". Deleting a check puts
+  the schedule back to the last watering. Backdated checks and waterings reschedule from
+  the latest of the two.
+- New tests cover the still-moist schedule, rescheduling after a check, today's care
+  notes, event labels and the terracotta versus plastic interval.
+
 ## 0.6.1 - 2026-12-30
 
 Hardening and Play policy update.

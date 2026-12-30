@@ -45,6 +45,7 @@ export type SoilType = (typeof SOIL_TYPES)[number];
 
 export const CARE_EVENT_TYPES = [
   "water",
+  "moist_check",
   "mist",
   "fertilize",
   "biostimulate",

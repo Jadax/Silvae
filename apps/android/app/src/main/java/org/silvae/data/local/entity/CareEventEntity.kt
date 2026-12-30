@@ -12,7 +12,7 @@ import androidx.room.PrimaryKey
 data class CareEventEntity(
     @PrimaryKey val id: String,
     val plantId: String,
-    val type: String, // water | mist | fertilize | biostimulate | repot | prune | rotate | clean
+    val type: String, // water | moist_check | mist | fertilize | biostimulate | repot | prune | rotate | clean
     val at: String, // ISO-8601
     val note: String? = null,
 )

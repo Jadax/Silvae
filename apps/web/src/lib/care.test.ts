@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Env, Species } from "@silvae/core";
-import { DAY, feedingPlan, fertilizerMix, lastDone, rescheduleWater, waterStatusLabel } from "./care";
+import { applyStillMoist, todayCareNote, DAY, feedingPlan, fertilizerMix, lastDone, rescheduleWater, waterStatusLabel } from "./care";
 import type { CareEventRow, PlantRow } from "./db";
 
 const species: Species = {
@@ -48,6 +48,34 @@ describe("care schedule", () => {
     expect(label.tone).toBe("due");
     expect(label.label).toMatch(/2 days late/);
     expect(waterStatusLabel(new Date(Date.now() + 3 * DAY), "Refresh water").label).toMatch(/^Refresh water in/);
+  });
+
+  it("still moist moves only that plant's reminder to tomorrow", () => {
+    const now = new Date("2026-12-30T10:00:00.000Z");
+    const terracotta = { ...plant, id: "a", potType: "terracotta" as const, nextWaterAt: "2026-12-30T08:00:00.000Z" };
+    const plastic = { ...plant, id: "b", potType: "plastic" as const, nextWaterAt: "2026-12-30T08:00:00.000Z" };
+    const checked = applyStillMoist(terracotta, now);
+    expect(checked.nextWaterAt).toBe("2026-12-31T10:00:00.000Z");
+    expect(plastic.nextWaterAt).toBe("2026-12-30T08:00:00.000Z");
+    expect(waterStatusLabel(checked.nextWaterAt).label).toBe("Water tomorrow");
+  });
+
+  it("reschedules from a still moist check when it is newer than the last watering", () => {
+    const water = ev("water", "2026-03-29T12:00:00.000Z");
+    const check = ev("moist_check", "2026-03-30T12:00:00.000Z");
+    expect(new Date(rescheduleWater(plant, species, env, [water, check]).nextWaterAt!).toISOString()).toBe("2026-03-31T12:00:00.000Z");
+    // A later watering still wins over the earlier check.
+    const watered = ev("water", "2026-03-30T18:00:00.000Z");
+    expect(new Date(rescheduleWater(plant, species, env, [check, watered]).nextWaterAt!).toISOString().slice(0, 10)).toBe("2026-04-06");
+  });
+
+  it("shows watered and checked side by side on garden cards", () => {
+    const now = new Date("2026-12-30T10:00:00.000Z");
+    const earlier = new Date(now.getTime() - 60_000).toISOString();
+    expect(todayCareNote({ waterAt: now.toISOString(), checkAt: earlier }, now)).toBe("Watered today");
+    expect(todayCareNote({ waterAt: earlier, checkAt: now.toISOString() }, now)).toBe("Checked today, still damp");
+    expect(todayCareNote({ waterAt: now.toISOString(), glass: true }, now)).toBe("Refreshed today");
+    expect(todayCareNote({ waterAt: "2026-12-29T10:00:00.000Z" }, now)).toBeUndefined();
   });
 });
 

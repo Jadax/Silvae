@@ -126,6 +126,7 @@ p { margin: .45rem 0 1rem; }
 .plant-card-body { display: flex; align-items: end; justify-content: space-between; gap: .75rem; padding: 1rem 1.1rem 1.15rem; }
 .plant-card h2 { margin: 0; font-size: 1.15rem; }
 .plant-card p { margin: .2rem 0 0; color: var(--muted); font-size: .84rem; }
+.plant-card .care-note { color: var(--brand-strong); font-weight: 700; }
 .care-pill, .badge { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; padding: .3rem .62rem; border-radius: 99px; background: var(--brand-soft); color: var(--brand-strong); font-size: .72rem; font-weight: 700; }
 .care-pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .care-pill.due { background: var(--accent-soft); color: #805a15; }

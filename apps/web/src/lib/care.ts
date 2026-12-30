@@ -74,7 +74,8 @@ export function computeSchedule(
 /**
  * The stored `nextWaterAt` is what Home and reminders use. Re-derive it from
  * the care history whenever waterings are logged, backdated or deleted, so it
- * always counts from the latest real watering.
+ * always counts from the latest real watering. A "still moist" check counts
+ * too: it pushes the next reminder to the day after the check.
  */
 export function rescheduleWater(
   plant: PlantRow,
@@ -82,23 +83,47 @@ export function rescheduleWater(
   env: Env | undefined,
   events: CareEventRow[],
 ): PlantRow {
-  const last = lastWateredAt(plant, events);
+  const lastWater = lastDone(events, "water");
+  const lastCheck = lastDone(events, "moist_check");
+  if (lastCheck && (!lastWater || lastCheck.getTime() > lastWater.getTime())) {
+    return { ...plant, nextWaterAt: addDays(lastCheck, 1).toISOString() };
+  }
+  const last = lastWater ?? (plant.plantedAt ? new Date(plant.plantedAt) : new Date());
   const schedule = computeSchedule(plant, species, env, last);
   const nextAt = schedule?.nextAt ?? addDays(last, species?.ideal.waterIntervalDays ?? 7);
   return { ...plant, nextWaterAt: nextAt.toISOString() };
 }
 
-/** "Still moist": push the next watering back without logging a fake one. */
-export function applyStillMoist(
-  row: PlantRow,
-  species: Species | undefined,
-  env: Env | undefined,
-  lastWaterAt: Date,
-): PlantRow {
-  const schedule = computeSchedule(row, species, env, lastWaterAt);
-  const intervalDays = schedule?.intervalDays ?? species?.ideal.waterIntervalDays ?? 7;
-  const from = Math.max(Date.now(), row.nextWaterAt ? new Date(row.nextWaterAt).getTime() : 0);
-  return { ...row, nextWaterAt: addDays(new Date(from), Math.max(1, Math.round(intervalDays * 0.3))).toISOString() };
+/**
+ * "Still moist": the soil was checked today and is still damp. That is a check,
+ * not a watering, so the reminder moves to tomorrow and the check is logged as
+ * its own care event (`moist_check`) instead of pretending the plant was watered.
+ */
+export function applyStillMoist(row: PlantRow, now: Date = new Date()): PlantRow {
+  return { ...row, nextWaterAt: addDays(now, 1).toISOString() };
+}
+
+/** True when a timestamp falls on today's local calendar day. */
+export function isToday(value: string | Date | undefined, now: Date = new Date()): boolean {
+  if (!value) return false;
+  const d = new Date(value);
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+/**
+ * The small line on a garden card after care was logged today, so two pots of
+ * the same plant never blur together: "Watered today" on one, "Checked today,
+ * still damp" on the other.
+ */
+export function todayCareNote(
+  care: { waterAt?: string; checkAt?: string; glass?: boolean },
+  now: Date = new Date(),
+): string | undefined {
+  const water = care.waterAt && isToday(care.waterAt, now) ? new Date(care.waterAt).getTime() : 0;
+  const check = care.checkAt && isToday(care.checkAt, now) ? new Date(care.checkAt).getTime() : 0;
+  if (!water && !check) return undefined;
+  if (water >= check) return care.glass ? "Refreshed today" : "Watered today";
+  return "Checked today, still damp";
 }
 
 export type WaterTone = "neutral" | "due" | "soon" | "happy";

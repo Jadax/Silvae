@@ -29,6 +29,8 @@ class PlantRepository @Inject constructor(
     fun observeCareEvents(plantId: String, limit: Int = 50): Flow<List<CareEventEntity>> =
         careEventDao.observeForPlant(plantId, limit)
 
+    fun observeRecentCare(limit: Int = 200): Flow<List<CareEventEntity>> = careEventDao.observeRecent(limit)
+
     suspend fun addPlant(plant: PlantEntity) = savePlant(plant)
 
     suspend fun savePlant(plant: PlantEntity) {

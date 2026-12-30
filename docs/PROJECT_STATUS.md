@@ -1,12 +1,13 @@
 ﻿# Silvae project status
 
-Updated: 30 December 2026 (release 0.6.1)
+Updated: 30 December 2026 (release 0.6.2)
 
 ## Current position
 
 Silvae is live on the web at **https://silvae.vercel.app** (auto-deploys from `main`)
-and on Google Play as `org.silvae` (0.6.0 live; 0.6.1 in review: Play policy location fix,
-remote delete cascade, Plus store-unavailable message). The web PWA, the native Android app, the shared care engine and the
+and on Google Play as `org.silvae` (0.6.1 live; 0.6.2 ready: "Still moist" logs a soil
+check and reminds tomorrow, "Watered today" and "Checked today, still damp" on garden
+cards, Android parity and "Why this schedule?"). The web PWA, the native Android app, the shared care engine and the
 Vercel API functions all build and pass their tests. Releases are automated:
 pushing a `v*` tag builds a signed AAB, uploads it to Google Play's internal
 track and creates a GitHub release; promoting to production is done in Play
@@ -73,6 +74,25 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   person. Scheduled task "Silvae Reddit Code Bot" runs a pass every 5 minutes (baseline 30 Dec 2026
   14:15 SAST). Launch copy now offers "DM me for a free lifetime code, it's a test code, no review
   needed" in `marketing/launch-kit.md`.
+
+### 0.6.2 tester feedback fixes (30 Dec 2026)
+
+- A tester compared two pots of the same plant (terracotta and plastic) and wanted
+  "watered today" on one and "checked today, still damp" on the other after tapping
+  Watered or Still moist on each. Before this, Still moist pushed the reminder by 30% of
+  the interval without logging anything, so the diary and cards could not tell what was
+  done.
+- Still moist now logs a `moist_check` care event and sets that plant's next reminder to
+  tomorrow. The next watering still counts from the latest real watering.
+- Web garden cards show "Watered today" or "Checked today, still damp" (and "Refreshed
+  today" for glass pots). Web care history shows "Checked, still damp"; deleting a check
+  or a watering reschedules from what is left.
+- Android gets Still moist in the garden list (due plants) and plant screen, the same
+  today notes on garden cards, event label and cloud sync support for `moist_check`, and
+  a "Why this schedule?" card showing interval modifiers.
+- Checks: core tests 32, web tests 38 (3 new for still-moist), Android unit tests 30
+  (4 new), web build, typecheck and data validation pass. QA notes:
+  docs/QA_REPORT_0.6.2.md.
 
 ## What works now
 

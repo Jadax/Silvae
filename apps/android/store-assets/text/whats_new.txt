@@ -1,5 +1,4 @@
-Silvae 0.6.1
-- Location is now city-level only (coarse), for local weather and season advice.
-- Deleting a plant on another device cleans up its care history and journal on this phone too.
-- Silvae Plus screen explains when Google Play is unavailable on the device.
-- Fixes and cleaner setup.
+Silvae 0.6.2
+- Tapping "Still moist" now logs a soil check on that plant and reminds you again tomorrow.
+- Garden cards show "Watered today" or "Checked today, still damp", so two pots of the same plant stay easy to tell apart.
+- Android now has Still moist and a "Why this schedule?" breakdown that shows what pot, soil and weather change.

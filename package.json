@@ -1,6 +1,6 @@
 {
   "name": "silvae",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "description": "Silvae - plant care platform: free core + optional Silvae Plus (web PWA + Android).",
   "license": "MIT",

@@ -44,6 +44,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.silvae.data.local.entity.CareEventEntity
 import org.silvae.data.local.entity.PlantEntity
+import org.silvae.domain.care.MODIFIER_LABELS
+import org.silvae.domain.care.MOIST_CHECK
+import org.silvae.domain.care.careEventLabel
 import org.silvae.domain.care.potWaterMl
 import org.silvae.domain.care.waterStatusLabel
 import org.silvae.domain.care.waterVerb
@@ -56,7 +59,7 @@ private val POT_TYPES = listOf("plastic", "terracotta", "ceramic", "self-waterin
 private val SOIL_TYPES = listOf("well-draining", "standard", "retentive")
 
 private fun careIcon(type: String) = when (type) {
-    "water" -> "💧"; "mist" -> "💦"; "fertilize" -> "🌱"; "prune" -> "✂"; "rotate" -> "↻"; "clean" -> "✨"; "repot" -> "🪴"; else -> "•"
+    "water" -> "💧"; "moist_check" -> "✔"; "mist" -> "💦"; "fertilize" -> "🌱"; "prune" -> "✂"; "rotate" -> "↻"; "clean" -> "✨"; "repot" -> "🪴"; else -> "•"
 }
 
 private fun dateLabel(at: String): String {
@@ -115,6 +118,38 @@ fun PlantDetailScreen(
                 }
             }
 
+            if (plant.potType != "glass") {
+                ui.schedule?.let { schedule ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Why this schedule?", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Every ${Math.round(schedule.intervalDays)} days for this plant (typical for the species: ${Math.round(ui.species?.ideal?.waterIntervalDays ?: 0.0)} days)",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            schedule.modifiers.forEach { m ->
+                                Text(
+                                    "${MODIFIER_LABELS[m.name] ?: m.name}: ${if (m.delta > 0) "+" else ""}${Math.round(m.delta * 100)}%",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp,
+                                )
+                            }
+                            Text(
+                                "Check with a finger first: if the top 2-3 cm is still damp, tap Still moist. It logs a check and asks again tomorrow.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
             ui.outdoorTempC?.let { temp ->
                 val warning = when {
                     temp < 3 -> "🥶 Frost risk. ${plant.name} is outdoors and it's under 3°C. Bring it in overnight or cover it."
@@ -133,9 +168,20 @@ fun PlantDetailScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CARE_TYPES.forEach { type ->
-                    val label = if (type == "water") waterVerb(plant.potType).lowercase() else type
-                    OutlinedButton(onClick = { viewModel.logCare(type) }) { Text("${careIcon(type)} $label", maxLines = 1, softWrap = false) }
+                val careActions = buildList {
+                    add("water")
+                    if (plant.potType != "glass") add(MOIST_CHECK)
+                    addAll(CARE_TYPES.drop(1))
+                }
+                careActions.forEach { type ->
+                    val label = when (type) {
+                        "water" -> waterVerb(plant.potType).lowercase()
+                        MOIST_CHECK -> "still moist"
+                        else -> type
+                    }
+                    OutlinedButton(onClick = { if (type == MOIST_CHECK) viewModel.stillMoist() else viewModel.logCare(type) }) {
+                        Text("${careIcon(type)} $label", maxLines = 1, softWrap = false)
+                    }
                 }
             }
 
@@ -180,7 +226,7 @@ fun PlantDetailScreen(
         AlertDialog(
             onDismissRequest = { pendingDeleteEvent = null },
             title = { Text("Delete this care entry?") },
-            text = { Text("This removes the ${event.type} logged on ${dateLabel(event.at)} from the history. It can't be undone.") },
+            text = { Text("This removes the ${careEventLabel(event.type).lowercase()} logged on ${dateLabel(event.at)} from the history. It can't be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteCareEvent(event.id)
@@ -199,7 +245,7 @@ private fun CareEventRow(event: CareEventEntity, onDelete: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("${careIcon(event.type)} ${event.type.replaceFirstChar { it.uppercase() }}")
+            Text("${careIcon(event.type)} ${careEventLabel(event.type)}")
             event.note?.takeIf { it.isNotBlank() }?.let {
                 Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
