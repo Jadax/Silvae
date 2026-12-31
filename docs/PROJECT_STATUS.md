@@ -81,8 +81,8 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   real 0.6.1 screens is live on @AstraivaApps (https://youtube.com/shorts/be0XpC5yNSY).
 - Reddit code bot (`scripts/reddit_code_bot.py`, notes in `marketing/reddit-code-bot.md`) answers
   Reddit DMs, chat requests and comment replies asking for a code with one lifetime tester code per
-  person. Scheduled task "Silvae Reddit Code Bot" runs a pass every 5 minutes (baseline 30 Dec 2026
-  14:15 SAST). Launch copy now offers "DM me for a free lifetime code, it's a test code, no review
+  person. Scheduled task "Silvae Reddit Code Bot" runs a pass twice a day at 08:50 and 18:50 SAST
+  (baseline 30 Dec 2026 14:15 SAST). Launch copy now offers "DM me for a free lifetime code, it's a test code, no review
   needed" in `marketing/launch-kit.md`.
 
 ### 0.6.2 tester feedback fixes (30 Dec 2026)

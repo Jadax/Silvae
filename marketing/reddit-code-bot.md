@@ -72,8 +72,10 @@ Backups and company accounts (set up 30 Dec 2026):
 
 ## How it is scheduled
 
-A Windows scheduled task called **Silvae Reddit Code Bot** runs one pass every 5 minutes while
-Tushant is logged on:
+A Windows scheduled task called **Silvae Reddit Code Bot** runs one pass at **08:50 and 18:50**
+South Africa time while Tushant is logged on. The other app code bots run at the same two times, and
+the tester reports watcher runs at 08:45 and 18:45 just before the twice-daily comms check at 09:00
+and 19:00:
 
 ```
 pythonw.exe C:\Dev\Silvae\scripts\reddit_code_bot.py --once
