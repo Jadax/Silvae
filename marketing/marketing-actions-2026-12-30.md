@@ -96,3 +96,4 @@ No em dashes in copy. No paid promotion, no upvote services, no review incentive
   `marketing/launch-kit.md`). Product Hunt draft is ready; schedule it when the video and a small warm
   audience are ready.
 - Real-device Silvae Plus purchase test with the licence-tester account.
+| IndieAppCircle morning check (31 Dec) | 85 credits available, 17 pending, 4 tests sent, Silvae live and not paused, no new feedback waiting. MercyDeck test approved (+5). Buffer healthy, no extra tests needed. |
