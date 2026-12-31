@@ -203,6 +203,9 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .custom-care-panel > strong { display: block; }
 .custom-care-panel > p { margin: .2rem 0 .8rem; font-size: .86rem; }
 .custom-care-panel .form-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.pot-measure { display: flex; align-items: center; gap: .8rem; margin: .85rem 0 .4rem; padding: .75rem .85rem; border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--brand-strong); }
+.pot-measure svg { flex: 0 0 128px; width: 128px; height: 62px; }
+.pot-measure p { margin: 0; font-size: .84rem; color: var(--muted); }
 .optional { color: var(--muted); font-size: .75rem; font-weight: 500; }
 .setup-actions { display: flex; justify-content: space-between; gap: .75rem; margin-top: .25rem; }
 .setup-actions .btn:last-child { margin-left: auto; }

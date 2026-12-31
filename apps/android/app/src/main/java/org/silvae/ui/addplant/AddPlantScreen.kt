@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.silvae.domain.care.Species
 
@@ -281,5 +282,11 @@ private fun StepHome(state: AddPlantState, viewModel: AddPlantViewModel, imperia
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth(0.6f),
+    )
+    Text(
+        "Measure across the top opening, rim to rim. A standard nursery pot is about 12 to 15 cm.",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(top = 6.dp),
     )
 }

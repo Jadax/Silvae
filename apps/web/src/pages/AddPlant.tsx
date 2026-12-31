@@ -385,6 +385,21 @@ export default function AddPlant() {
             )}
             <label>Favourite spot <span className="optional">Optional</span><input value={spotName} onChange={(event) => setSpotName(event.target.value)} placeholder="Living room window" /></label>
           </div>
+          <div className="pot-measure">
+            <svg viewBox="0 0 190 92" role="img" aria-label="Measure across the top opening of the pot, rim to rim">
+              <defs>
+                <marker id="pot-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                </marker>
+              </defs>
+              <path d="M32 36 L158 36 L138 82 L52 82 Z" fill="currentColor" opacity="0.12" />
+              <path d="M32 36 L158 36 L138 82 L52 82 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+              <path d="M32 36 L24 30 M158 36 L166 30" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
+              <line x1="24" y1="24" x2="166" y2="24" stroke="currentColor" strokeWidth="2" marker-start="url(#pot-arrow)" marker-end="url(#pot-arrow)" />
+              <text x="95" y="15" textAnchor="middle" fontSize="12" fill="currentColor" fontWeight="700">across the top</text>
+            </svg>
+            <p className="muted">Measure across the opening at the top, rim to rim. A standard nursery pot is about 12 to 15 cm.</p>
+          </div>
           <p className="muted">Pot sizes: a mug is about 8 cm, a standard nursery pot 12–15 cm, a big floor pot 30 cm or more.</p>
           <label className="check">
             <input type="checkbox" checked={feedOnly} onChange={(event) => setFeedOnly(event.target.checked)} />
