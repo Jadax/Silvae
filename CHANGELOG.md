@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Web changes marked "live" are deployed; Android changes are in code for the next release unless noted.
+
+- Add plant now shows a measuring guide for pot size: measure across the top opening, rim to
+  rim, with typical pot sizes. Live on the web; Android has the same helper text in AddPlantScreen.
+- After a "Still moist" check, the next reminder reads "Check soil tomorrow" on cards, plant
+  detail and Android notifications, with "Water only if it's dry."
+- The web sign-in screen offers "Try it without an account" for local-only use; sign in later to sync.
+- Custom plants take base watering days (1 to 60), feeding days (1 to 120) and feeding strength
+  (gentle, standard, hungry). Pot, soil, weather, season and growth modifiers still apply.
+- Add a plant can turn off watering reminders for plants watered automatically ("Skip watering
+  reminders"), leaving feeding only. Live on the web; Android feed-only parity is planned for the
+  next build.
+- Onboarding fixes: text-link button styling, green location confirmation only on the first step,
+  city autocomplete while typing, and a 400-species search hint.
+- Tests: 45 web unit tests, 2 Playwright offline tests and 37 Android unit tests pass.
+
 ## 0.6.2 - 2026-12-30
 
 A real soil check for "Still moist", clearer garden cards, and Android parity.
