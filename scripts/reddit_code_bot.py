@@ -193,6 +193,8 @@ def is_bot_like(username: str) -> bool:
     n = (username or "").strip().lower()
     if not n or n in _BOT_NAMES:
         return True
+    if "modteam" in n or n.startswith("automod"):
+        return True
     return n.endswith("bot") or n.endswith("-bot") or n.endswith("_bot")
 
 

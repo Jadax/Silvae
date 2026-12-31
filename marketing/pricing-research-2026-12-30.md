@@ -11,10 +11,14 @@
 | PlantNet | Free identification (research app) | free | | |
 | **Silvae** | Every care feature + 5 photo IDs/mo | **R299/yr** (Play localised, about $17) | **R49/mo** (about $2.79) | **R599 lifetime** (about $34) |
 
-Play Console localises the South African base prices into every country's currency (e.g. US shows
-about $2.79/month and $33.99 for lifetime). South Africa pricing is intentionally below the US
-competitors: lower local purchasing power, and the goal now is distribution and reviews, not
-margin.
+Play Console localises the South African base prices into every country's currency. Verified in
+Play Console on 31 Dec 2026: subscription `silvae_plus` monthly and yearly active in 175 countries,
+one-time `silvae_plus_lifetime` option `buy` active in 174 countries. South Africa charges
+ZAR 55.99/month, ZAR 344.99/year and ZAR 689.99 lifetime including 15% VAT (base R49 / R299 / R599).
+United States shows USD 2.79/month, USD 16.99/year and USD 33.99 lifetime. Android reads the
+localised Play price, so the app and website do not hardcode numbers. South Africa pricing is
+intentionally below the US competitors: lower local purchasing power, and the goal now is
+distribution and reviews, not margin.
 
 ## Why free core + optional Plus
 

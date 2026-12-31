@@ -45,11 +45,21 @@ control; an optional **Silvae Plus** plan makes photo IDs unlimited.
   and **Manage orders and subscriptions** (plus Release to production/testing
   for publishing). Purchase APIs return 401 until the financial permissions
   propagate (minutes to hours after saving).
-- **Products live in Play Console:** subscription `silvae_plus` (base plans
-  `monthly` R49, `yearly` R299, both active, 174 countries) and one-time
-  product `silvae_plus_lifetime` (R599, purchase option `buy`, active).
-  Licence testers list "Silvae testers" includes sharma.tushant@gmail.com, so
-  test purchases are free while that account is a licence tester.
+- **Products live in Play Console (checked 31 Dec 2026):** subscription
+  `silvae_plus` with base plans `monthly` and `yearly` both active in 175
+  countries, and one-time product `silvae_plus_lifetime` with purchase option
+  `buy` active in 174 countries. Play display prices in South Africa (15% VAT
+  included): ZAR 55.99/month, ZAR 344.99/year, ZAR 689.99 lifetime. US:
+  USD 2.79/month, USD 16.99/year, USD 33.99 lifetime. Base prices before VAT
+  are R49 / R299 / R599. The app reads localized Play prices and never
+  hardcodes them. Licence testers list "Silvae testers" includes
+  sharma.tushant@gmail.com, so test purchases are free while that account is a
+  licence tester; a real-device purchase and restore still needs that check.
+- **Promo codes (checked 31 Dec 2026):** promotion `132035040` "Silvae Plus
+  Lifetime launch codes", one-time `silvae_plus_lifetime`, 50 codes, 31 Dec
+  2026 to 28 Feb 2027, scheduled, 0 of 50 redeemed so far. Private ledger: 2
+  codes marked used (one mis-sent to u/AnoncracyHQ, one voided after a mod
+  comment mis-send to u/cozygames-ModTeam), 48 left.
 - **Release notes file:** `apps/android/store-assets/text/whats_new.txt` (0.6.0).
 
 ### 0.6.1 hardening (30 Dec 2026)
