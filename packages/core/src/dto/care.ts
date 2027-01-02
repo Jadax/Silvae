@@ -7,6 +7,8 @@ export const CareEventSchema = z.object({
   type: z.enum(CARE_EVENT_TYPES),
   at: z.string().datetime(),
   note: z.string().optional(),
+  /** For a "still moist" check: the chosen day to check the soil again. */
+  nextCheckAt: z.string().datetime().optional(),
   byUid: z.string().optional(),
 });
 export type CareEvent = z.infer<typeof CareEventSchema>;

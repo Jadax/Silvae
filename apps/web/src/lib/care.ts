@@ -85,12 +85,17 @@ export function rescheduleWater(
   events: CareEventRow[],
 ): PlantRow {
   const lastWater = lastDone(events, "water");
-  const lastCheck = lastDone(events, "moist_check");
+  const lastCheckEvent = events
+    .filter((event) => event.type === "moist_check")
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())[0];
+  const lastCheck = lastCheckEvent ? new Date(lastCheckEvent.at) : undefined;
   const last = lastWater ?? (plant.plantedAt ? new Date(plant.plantedAt) : new Date());
   const schedule = computeSchedule(plant, species, env, last);
   const nextAt = schedule?.nextAt ?? addDays(last, species?.ideal.waterIntervalDays ?? 7);
   if (lastCheck && (!lastWater || lastCheck.getTime() > lastWater.getTime())) {
-    return { ...plant, nextWaterAt: nextCheckAfterMoist(nextAt, lastCheck).toISOString() };
+    const chosen = lastCheckEvent?.nextCheckAt ? new Date(lastCheckEvent.nextCheckAt) : undefined;
+    const next = chosen && !Number.isNaN(chosen.getTime()) ? chosen : nextCheckAfterMoist(nextAt, lastCheck);
+    return { ...plant, nextWaterAt: next.toISOString() };
   }
   return { ...plant, nextWaterAt: nextAt.toISOString() };
 }
@@ -108,12 +113,16 @@ function nextCheckAfterMoist(scheduledAt: Date, checkedAt: Date): Date {
 
 /**
  * "Still moist": the soil was checked today and is still damp. That is a check,
- * not a watering, so the check is logged as its own care event (`moist_check`)
- * and the next watering gets one more day. For a plant due today that means
- * tomorrow; for one planned for later it moves back one day instead of jumping
- * forward to tomorrow.
+ * not a watering, so the check is logged as its own care event (`moist_check`).
+ * If the grower picked a check day, use it. Otherwise give the next watering one
+ * more day: for a plant due today that means tomorrow; for one planned for later
+ * it moves back one day instead of jumping forward to tomorrow.
  */
-export function applyStillMoist(row: PlantRow, now: Date = new Date()): PlantRow {
+export function applyStillMoist(row: PlantRow, now: Date = new Date(), nextCheckAt?: string | Date): PlantRow {
+  const chosen = nextCheckAt ? new Date(nextCheckAt) : undefined;
+  if (chosen && !Number.isNaN(chosen.getTime())) {
+    return { ...row, nextWaterAt: chosen.toISOString() };
+  }
   const scheduled = row.nextWaterAt ? new Date(row.nextWaterAt) : now;
   const planned = Number.isNaN(scheduled.getTime()) ? now : scheduled;
   return { ...row, nextWaterAt: nextCheckAfterMoist(planned, now).toISOString() };

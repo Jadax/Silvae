@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { latestCare, listPlants, logCareEvent, savePlant } from "../lib/repo";
 import { speciesBySlug } from "../lib/seed";
+import { StillMoistDialog } from "../components/StillMoistDialog";
 import { DAY, applyStillMoist, envForPlant, feedingPlan, nextActionFor, rescheduleWater, todayCareNote, waterStatusLabel, waterVerb, type NextAction } from "../lib/care";
 import { usePlace, useSettings } from "../lib/settings";
 import { useWeather } from "../hooks/useWeather";
@@ -79,15 +80,19 @@ export default function Home() {
     },
   });
 
+  const [moistPlant, setMoistPlant] = useState<PlantRow | null>(null);
   const stillMoist = useMutation({
-    mutationFn: async (plant: PlantRow) => {
+    mutationFn: async ({ plant, nextCheckAt }: { plant: PlantRow; nextCheckAt: string }) => {
       const now = new Date();
       // Log the check itself so the diary and the card show "Checked today, still damp",
-      // not a fake watering. Next reminder moves to tomorrow.
-      await logCareEvent({ id: crypto.randomUUID(), plantId: plant.id, type: "moist_check", at: now.toISOString() });
-      await savePlant(applyStillMoist(plant, now));
+      // not a fake watering. The grower picks the next soil-check day.
+      await logCareEvent({ id: crypto.randomUUID(), plantId: plant.id, type: "moist_check", at: now.toISOString(), nextCheckAt });
+      await savePlant(applyStillMoist(plant, now, nextCheckAt));
     },
-    onSuccess: refresh,
+    onSuccess: () => {
+      setMoistPlant(null);
+      refresh();
+    },
   });
 
   const [justFed, setJustFed] = useState<string | null>(null);
@@ -153,7 +158,7 @@ export default function Home() {
           <div className="section-heading">
             <div><span className="eyebrow">Today</span><h2>Water me first {'💧'}</h2></div>
           </div>
-          <p className="muted care-hint">Still damp? Tap Still moist and it gets one more day.</p>
+          <p className="muted care-hint">Still damp? Tap Still moist and pick when to check again.</p>
           <div className="today-list">
             {due.map((plant) => {
               const species = speciesBySlug(plant.speciesSlug);
@@ -173,9 +178,9 @@ export default function Home() {
                     {plant.potType !== "glass" && (
                       <button
                         className="btn secondary"
-                        title="Soil still damp? It gets one more day before watering."
+                        title="Soil still damp? Pick when to check again before watering."
                         disabled={stillMoist.isPending}
-                        onClick={() => void stillMoist.mutate(plant)}
+                        onClick={() => setMoistPlant(plant)}
                       >
                         Still moist
                       </button>
@@ -272,6 +277,15 @@ export default function Home() {
         <Link to="/doctor" className="helper-card peach"><span className="helper-icon">{'✚'}</span><div><strong>Plant looking sad?</strong><small>Let the Plant Doctor help</small></div><span>{'→'}</span></Link>
         <Link to="/discover" className="helper-card sage"><span className="helper-icon">{'⊁'}</span><div><strong>Meet a new plant</strong><small>Explore 400 care guides</small></div><span>{'→'}</span></Link>
       </section>
+
+      {moistPlant && (
+        <StillMoistDialog
+          plant={moistPlant}
+          saving={stillMoist.isPending}
+          onCancel={() => setMoistPlant(null)}
+          onConfirm={(nextCheckAt) => stillMoist.mutate({ plant: moistPlant, nextCheckAt })}
+        />
+      )}
     </div>
   );
 }

@@ -8,6 +8,9 @@ Web changes marked "live" are deployed; Android changes are in code for the next
   rim, with typical pot sizes. Live on the web; Android has the same helper text in AddPlantScreen.
 - After a "Still moist" check, the next reminder reads "Check soil tomorrow" on cards, plant
   detail and Android notifications, with "Water only if it's dry."
+- "Still moist" now opens a small picker so the grower can pick the next soil-check day:
+  tomorrow, in 2, 3 or 5 days, or any date. The chosen day is saved with the check and kept
+  when the schedule is recalculated. Live on the web; Android still adds one day until parity.
 - The web sign-in screen offers "Try it without an account" for local-only use; sign in later to sync.
 - Custom plants take base watering days (1 to 60), feeding days (1 to 120) and feeding strength
   (gentle, standard, hungry). Pot, soil, weather, season and growth modifiers still apply.

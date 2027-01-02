@@ -161,6 +161,7 @@ function toCloudEvent(event: CareEventRow): Record<string, unknown> {
     type: event.type,
     at: event.at,
     ...(event.note ? { note: event.note } : {}),
+    ...(event.nextCheckAt ? { nextCheckAt: event.nextCheckAt } : {}),
   };
 }
 
@@ -172,7 +173,15 @@ function fromCloudEvent(id: string, data: DocumentData): CareEventRow | undefine
     typeof data.at === "string" ? data.at : data.at instanceof Timestamp ? data.at.toDate().toISOString() : undefined;
   if (!at || typeof data.plantId !== "string") return undefined;
   const note = typeof data.note === "string" ? data.note : typeof data.notes === "string" ? data.notes : undefined;
-  return { id, plantId: data.plantId, type: type as CareEventType, at, ...(note ? { note } : {}) };
+  const nextCheckAt = typeof data.nextCheckAt === "string" ? data.nextCheckAt : undefined;
+  return {
+    id,
+    plantId: data.plantId,
+    type: type as CareEventType,
+    at,
+    ...(note ? { note } : {}),
+    ...(nextCheckAt ? { nextCheckAt } : {}),
+  };
 }
 
 function toCloudPhoto(photo: PlantPhoto): Record<string, unknown> {

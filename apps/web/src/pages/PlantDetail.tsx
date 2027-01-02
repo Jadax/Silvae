@@ -14,6 +14,7 @@ import {
 } from "../lib/photos";
 import BeforeAfter from "../components/BeforeAfter";
 import PhotoGallery from "../components/PhotoGallery";
+import { StillMoistDialog } from "../components/StillMoistDialog";
 import {
   customSpeciesSlug,
   DEFAULT_CUSTOM_OPTIONS,
@@ -54,6 +55,7 @@ export default function PlantDetail() {
   const [noteDraft, setNoteDraft] = useState("");
   const [careDate, setCareDate] = useState(todayLocal);
   const [repotting, setRepotting] = useState(false);
+  const [moistOpen, setMoistOpen] = useState(false);
   const { data: plant, isLoading } = useQuery({ queryKey: ["plant", id], queryFn: () => getPlant(id) });
   const { data: events = [] } = useQuery({ queryKey: ["events", id], queryFn: () => careHistory(id, 60) });
   const { data: photos = [] } = useQuery({ queryKey: ["photos", id], queryFn: () => journalPhotos(id) });
@@ -99,6 +101,18 @@ export default function PlantDetail() {
       if (plant && (removed?.type === "water" || removed?.type === "moist_check")) await reschedule(plant);
     },
     onSuccess: refresh,
+  });
+  const stillMoist = useMutation({
+    mutationFn: async (nextCheckAt: string) => {
+      if (!plant) return;
+      await logCareEvent({ id: crypto.randomUUID(), plantId: plant.id, type: "moist_check", at: careMoment(careDate).toISOString(), nextCheckAt });
+      await reschedule(plant);
+    },
+    onSuccess: () => {
+      setMoistOpen(false);
+      setCareDate(todayLocal());
+      refresh();
+    },
   });
   const remove = useMutation({ mutationFn: () => deletePlant(id), onSuccess: () => navigate("/") });
   const update = useMutation({
@@ -267,7 +281,7 @@ export default function PlantDetail() {
                 ))}
                 {waterAmount?.explanation.map((line) => <li key={line}>{line}</li>)}
                 {!plant.potSizeCm && <li>Add the pot size (Edit plant) for a more accurate amount.</li>}
-                <li>Check with a finger first: if the top 2–3 cm is still damp, tap "Still moist". It logs a check and gives the next watering one more day.</li>
+                <li>Check with a finger first: if the top 2-3 cm is still damp, tap "Still moist". It logs a check and lets you pick when to check again.</li>
               </ul>
             </details>
           )}
@@ -309,13 +323,13 @@ export default function PlantDetail() {
               key={type}
               className={type === "water" ? "btn" : "btn secondary"}
               disabled={logEvent.isPending}
-              onClick={() => (type === "repot" ? setRepotting(true) : void logEvent.mutate({ type }))}
+              onClick={() => (type === "repot" ? setRepotting(true) : type === "moist_check" ? setMoistOpen(true) : void logEvent.mutate({ type }))}
             >
               {careIcon(type)} {type === "water" ? verb.toLowerCase() : type === "moist_check" ? "still moist" : type}
             </button>
           ))}
         </div>
-        {!feedOnly && <p className="muted care-hint">Still damp? Still moist logs a check and gives the next watering one more day.</p>}
+        {!feedOnly && <p className="muted care-hint">Still damp? Still moist logs a check, and you pick when to check again.</p>}
         {repotting && (
           <RepotForm
             current={plant.potSizeCm}
@@ -402,6 +416,15 @@ export default function PlantDetail() {
       </section>
 
       {plant.notes && <section className="notes-card"><span aria-hidden>💛</span><div><strong>Plant notes</strong><p>{plant.notes}</p></div></section>}
+      {moistOpen && (
+        <StillMoistDialog
+          plant={plant}
+          referenceAt={careMoment(careDate)}
+          saving={stillMoist.isPending}
+          onCancel={() => setMoistOpen(false)}
+          onConfirm={(nextCheckAt) => stillMoist.mutate(nextCheckAt)}
+        />
+      )}
       <button className="delete-link" onClick={confirmRemove} disabled={remove.isPending}>Remove {plant.name} from my garden</button>
     </div>
   );

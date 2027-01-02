@@ -78,6 +78,21 @@ describe("care schedule", () => {
     expect(applyStillMoist(planned, now).nextWaterAt).toBe("2027-01-02T08:00:00.000Z");
   });
 
+  it("still moist can use the check day the grower picks", () => {
+    const now = new Date("2026-12-30T10:00:00.000Z");
+    const chosen = "2027-01-02T10:00:00.000Z";
+    expect(applyStillMoist(plant, now, chosen).nextWaterAt).toBe(chosen);
+  });
+
+  it("rescheduling keeps the chosen check day from the latest still moist check", () => {
+    const water = ev("water", "2026-03-20T12:00:00.000Z");
+    const check = { ...ev("moist_check", "2026-03-30T12:00:00.000Z"), nextCheckAt: "2026-04-03T12:00:00.000Z" };
+    expect(new Date(rescheduleWater(plant, species, env, [water, check]).nextWaterAt!).toISOString()).toBe("2026-04-03T12:00:00.000Z");
+    // A later real watering returns to the normal schedule.
+    const watered = ev("water", "2026-03-31T12:00:00.000Z");
+    expect(new Date(rescheduleWater(plant, species, env, [check, watered]).nextWaterAt!).toISOString().slice(0, 10)).not.toBe("2026-04-03");
+  });
+
   it("reschedules from a still moist check when it is newer than the last watering", () => {
     const water = ev("water", "2026-03-29T12:00:00.000Z");
     const check = ev("moist_check", "2026-03-30T12:00:00.000Z");

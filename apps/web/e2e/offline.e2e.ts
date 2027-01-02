@@ -39,9 +39,15 @@ test("adds a plant, marks it still moist, and keeps it after an offline reload",
   const todayCard = page.locator(".today-card", { hasText: "Momo" });
   await expect(todayCard).toBeVisible();
   await todayCard.getByRole("button", { name: "Still moist" }).click();
+  const checkDialog = page.getByRole("dialog", { name: "Still moist" });
+  await expect(checkDialog).toBeVisible();
+  await checkDialog.getByRole("button", { name: "In 3 days" }).click();
+  await checkDialog.getByRole("button", { name: "Set check reminder" }).click();
+  await expect(checkDialog).toBeHidden();
 
   const plantCard = page.locator(".plant-card", { hasText: "Momo" });
   await expect(plantCard).toContainText("Checked today, still damp");
+  await expect(plantCard).toContainText("Check soil in 3 days");
 
   await page.evaluate(async () => {
     if (!("serviceWorker" in navigator)) throw new Error("Service workers are not available");

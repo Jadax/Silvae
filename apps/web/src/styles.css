@@ -530,3 +530,13 @@ th { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transfo
 .identify-row .btn { margin-top: .5rem; }
 .journal-save { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); }
 .journal-save label { flex: 1 1 220px; }
+
+/* Still moist check-day picker */
+.still-moist-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 1rem; background: rgba(24, 34, 25, .44); }
+.still-moist-dialog { width: min(100%, 430px); display: flex; flex-direction: column; gap: .85rem; padding: 1.25rem; border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+.still-moist-dialog h2 { margin: .15rem 0 0; font-size: 1.35rem; }
+.still-moist-dialog p { margin: 0; }
+.still-moist-dialog .chip-row { margin: 0; }
+.still-moist-date { display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.still-moist-date input { min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.still-moist-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .15rem; }
